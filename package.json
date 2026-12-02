@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "DEV_MODE=dev bun run --watch src/app/index.ts",
     "dev:prod": "DEV_MODE=prod bun run --watch src/app/index.ts",
-    "start": "DEV_MODE=dev bun run src/app/index.ts",
+    "start": "bun run src/app/index.ts",
     "start:prod": "DEV_MODE=prod bunx --bun pm2 start pm2.config.cjs",
     "restart:prod": "DEV_MODE=prod bun install --production && bunx --bun pm2 restart buckwheat-bot --update-env",
     "stop:prod": "bunx --bun pm2 stop pm2.config.cjs && bunx --bun pm2 delete pm2.config.cjs",

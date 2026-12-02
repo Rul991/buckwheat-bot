@@ -6,6 +6,6 @@ module.exports = {
         watch: false,
         instances: 1,
         exec_mode: 'fork',
-        time: true,
+        time: true
     }]
 }
