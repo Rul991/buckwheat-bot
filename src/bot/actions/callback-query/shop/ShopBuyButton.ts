@@ -65,6 +65,7 @@ class ShopBuyButton extends CallbackQueryAction<ShopBuyButtonData> {
                 key: 'shop/no-coupon'
             }
         }
+        
         else {
             const spent = await BalanceService.trySpend({ chatId, id, money: totalPrice })
 
@@ -77,12 +78,13 @@ class ShopBuyButton extends CallbackQueryAction<ShopBuyButtonData> {
                 type: 'shop'
             })
 
-            ctx.vars.balance.set(spent)
             await Promise.all([
                 InventoryItemService.add({ chatId, id, item: shopItem, count }),
                 BusinessStockService.income(shop.id, totalPrice)
             ])
         }
+
+        ctx.vars.balance.update()
     }
 
     protected override async _execute(options: CallbackQueryActionOptions<ShopBuyButtonData>): Promise<CallbackQueryExecuteResult> {

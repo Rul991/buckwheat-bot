@@ -1,6 +1,7 @@
 import type { LogLevel } from "../../types/logs"
 import { IS_PROD } from "../../consts/env"
 import { appendFile } from "node:fs/promises"
+import { mkdir } from "node:fs/promises"
 
 type LogOptions = {
     level: LogLevel
@@ -9,6 +10,7 @@ type LogOptions = {
 }
 
 export default class Logger {
+    private static readonly _folder = 'logs'
     private static readonly _maxSize: number = 25 * 1024 * 1024
     private static _levels: LogLevel[] = IS_PROD ?
         ['error', 'log'] :
@@ -23,7 +25,7 @@ export default class Logger {
             .join(' ')
 
         const line = `${new Date().toUTCString()} | ${values}\n`
-        const path = `logs/${level}.log`
+        const path = `${this._folder}/${level}.log`
 
         const file = Bun.file(path)
         const stats = await (async () => {
@@ -35,8 +37,8 @@ export default class Logger {
             }
         })()
         const isDelete = (stats?.size ?? 0) >= this._maxSize
-        
-        if(isDelete) {
+
+        if (isDelete) {
             file.unlink().catch(() => null)
         }
 
@@ -44,6 +46,18 @@ export default class Logger {
             path,
             line
         )
+    }
+
+    static async setup() {
+        try {
+            await mkdir(this._folder, { recursive: true })
+        }
+        catch (e) {
+            console.error(
+                'Logger.setup',
+                e
+            )
+        }
     }
 
     private static _log(options: LogOptions): void {

@@ -25,12 +25,6 @@ export default class RouletteCommand extends BuckwheatCommand {
         const user = await ctx.vars.user.get()
         const duelist = await ctx.vars.duelist.get()
 
-        if (ctx.chat.type == 'private') {
-            return {
-                key: 'roulette/private'
-            }
-        }
-
         if ((duelist?.hp ?? DEAD_HEALTH) <= DEAD_HEALTH) {
             return {
                 key: 'roulette/dead',

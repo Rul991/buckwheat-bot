@@ -1,9 +1,10 @@
-import type { MyBot } from "../../../types/bot"
+import type { AllowedUpdate, MyBot } from "../../../types/bot"
 import Logger from "../../../utils/logs/Logger"
 import type MessageAction from "../../actions/base/MessageAction"
 import BaseHandler from "../base/BaseHandler"
 
 export default class MessageHandler extends BaseHandler<MessageAction> {
+    protected override _allowedUpdates: AllowedUpdate = 'message'
     override async setup(bot: MyBot): Promise<void> {
         bot.on(
             'message',

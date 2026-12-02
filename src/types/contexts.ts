@@ -10,9 +10,10 @@ export type MessagePhotoContext = Filter<BotContext, 'msg:photo'>
 
 export type PreCheckoutQueryContext = Filter<BotContext, "pre_checkout_query">
 export type SuccessfulPaymentMessageContext = Filter<BotContext, "msg:successful_payment">
-
 export type CallbackQueryContext<T> = GrammyCallbackQueryContext<BotContext<T>>
+
 export type NewChatMemberContext = Filter<BotContext, "msg:new_chat_members">
+export type ChatMemberContext = Filter<BotContext, "chat_member">
 export type ChatJoinRequestContext = Filter<BotContext, 'chat_join_request'>
 
 export type Contexts = {

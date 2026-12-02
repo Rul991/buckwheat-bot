@@ -39,7 +39,8 @@ class DuelEffectsButton extends CallbackQueryAction<DuelEffectsButtonData> {
                         effects: effects.map(v => {
                             return {
                                 title: v.skill.getTitle(ctx),
-                                steps: v.steps
+                                steps: v.steps,
+                                power: v.power
                             }
                         })
                     }

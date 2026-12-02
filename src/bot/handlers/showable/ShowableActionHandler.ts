@@ -1,5 +1,5 @@
 import type { FilterQuery } from "grammy"
-import type { MyBot } from "../../../types/bot"
+import type { AllowedUpdate, MyBot } from "../../../types/bot"
 import type ShowableAction from "../../actions/base/ShowableAction"
 import type { Contexts } from "../../../types/contexts"
 import type { ShowableActionsOptions } from "../../../types/action-options"
@@ -9,6 +9,7 @@ import { CommandType } from "../../../protos/commands_pb"
 import ShowableBaseHandler from "../base/ShowableBaseHandler"
 
 export default abstract class ShowableActionHandler<A extends ShowableAction<CommandType>> extends ShowableBaseHandler<A> {
+    protected override _allowedUpdates: AllowedUpdate = 'message'
     private static _filterNames: Record<CommandType, FilterQuery> = {
         [CommandType.Photo]: 'msg:photo',
         [CommandType.Text]: 'msg:text',

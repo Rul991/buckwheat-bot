@@ -3,19 +3,15 @@ import type { MethodGetDataOptions, MethodPreCheckOptions, MethodExecuteOptions 
 import SkillMethod from "../base/SkillMethod"
 
 export default abstract class BaseMoneyMethod extends SkillMethod {
-    protected abstract _getRawMoney(options: MethodGetDataOptions): Promise<number>
-
+    protected override _key: string = 'money/base'
     protected override async _getData(options: MethodGetDataOptions): Promise<number> {
-        const money = await this._getRawMoney(options)
+        const money = await this._strategy.getData(options)
         const {
-            boost,
             target
         } = options
 
-        const fullMoney = Math.floor(money * boost)
         const availableMoney = (await target.balance.require()).total
-
-        return Math.min(fullMoney, availableMoney)
+        return Math.min(money, availableMoney)
     }
 
     protected override async _precheck(_options: MethodPreCheckOptions): Promise<boolean> {

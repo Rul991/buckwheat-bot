@@ -40,6 +40,7 @@ export const showRecipeKeyboard = KeyboardCreator.create<{
     count: number
     page: number
     level: number
+    maxCount: number
 }>(
     async ({
         ctx,
@@ -52,12 +53,13 @@ export const showRecipeKeyboard = KeyboardCreator.create<{
             count,
             page,
             level,
+            maxCount
         } = data
         const recipeId = recipe.id
 
         const gridWidth = 6
         const maxLength = 20
-        const maxValue = 500_000
+        const maxValue = Math.min(500_000, maxCount)
 
         const sequence = ArrayUtils.generateMultipliedSequence({
             maxLength,

@@ -127,7 +127,7 @@ class DuelService extends BaseService<typeof Duel> {
             })
         )
         const sortedDuelists = duelists.toSorted(
-            (a, b) => b.hp - a.hp
+            (a, b) => a.hp - b.hp
         )
 
         for (const duelist of sortedDuelists) {

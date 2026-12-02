@@ -8,6 +8,14 @@ export default class MathUtils {
             return value
     }
 
+    static clampCoef(coef: number) {
+        return this.clamp(
+            coef,
+            -1,
+            1
+        )
+    }
+
     static wrap(value: number, min: number, max: number): number {
         if(value > max)
             return min

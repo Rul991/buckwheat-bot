@@ -1,21 +1,13 @@
 import type { GrullyI18nVars } from "@grully/i18n"
 import DuelEffectService from "../../../../../db/services/duel/DuelEffectService"
-import type { MethodGetDataOptions, MethodPreCheckOptions, MethodExecuteOptions, MethodGetSuccessTextOptions } from "../../../../../types/skill-methods"
+import type { MethodPreCheckOptions, MethodExecuteOptions, MethodGetSuccessTextOptions, BaseEffectAddMethodOptions } from "../../../../../types/skill-methods"
 import type Skill from "../../../skill/Skill"
 import SkillMethod from "../../base/SkillMethod"
 
 export default abstract class BaseEffectAddMethod extends SkillMethod {
-    protected abstract _getRawData(options: MethodGetDataOptions): Promise<number>
+    protected override _key: string = 'effect/add'
     skill: Skill
-
-    protected override async _getData(options: MethodGetDataOptions): Promise<number> {
-        const {
-            boost
-        } = options
-        
-        const data = await this._getRawData(options)
-        return Math.floor(data * boost)
-    }
+    power: number
 
     protected override async _precheck(_options: MethodPreCheckOptions): Promise<boolean> {
         return true
@@ -34,7 +26,8 @@ export default abstract class BaseEffectAddMethod extends SkillMethod {
             target: target.id,
             caster: caster.id,
             steps: data,
-            skill: this.skill
+            skill: this.skill,
+            power: this.power
         })
     }
 
@@ -49,8 +42,13 @@ export default abstract class BaseEffectAddMethod extends SkillMethod {
         }
     }
 
-    constructor(skill: Skill) {
-        super()
+    constructor({
+        strategy,
+        skill,
+        power
+    }: BaseEffectAddMethodOptions) {
+        super(strategy)
         this.skill = skill
+        this.power = power
     }
 }

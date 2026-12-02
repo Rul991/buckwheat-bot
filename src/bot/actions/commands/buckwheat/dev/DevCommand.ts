@@ -7,14 +7,13 @@ import BuckwheatCommand from "../../../base/BuckwheatCommand"
 import MessageUtils from "../../../../../utils/bot/MessageUtils"
 import Logger from "../../../../../utils/logs/Logger"
 import type { BotContext } from "../../../../../types/bot"
-import { inventoryItems } from "../../../../../resources/items/inventory"
-import InventoryItemService from "../../../../../db/services/items/InventoryItemService"
 import UserService from "../../../../../db/services/user/UserService"
 import type User from "../../../../../db/entities/user/User"
 import BalanceService from "../../../../../db/services/money/BalanceService"
-import SkillPresenter from "../../../../../utils/duel/skill/SkillPresenter"
-import { SkillAttack } from "../../../../../protos/duels_pb"
-import { devSkill } from "../../../../../resources/duels/skills/skills"
+import StringUtils from "../../../../../utils/string/StringUtils"
+import TimeUtils from "../../../../../utils/time/TimeUtils"
+import { MILLISECONDS_IN_SECOND } from "../../../../../consts/time"
+import { boxKeyboard } from "../../../../keyboards/keyboard"
 
 type GetUserOptions = {
     chatId: number
@@ -26,7 +25,7 @@ type GetUserOptions = {
 
 export default class DevCommand extends BuckwheatCommand {
     override name: string = 'дев'
-    override aliases: string[] = []
+    override aliases: string[] = ['дебаг']
     override minimumRank: number = 0
     override isShow: boolean = false
     override settingId: number = 10
@@ -111,17 +110,62 @@ export default class DevCommand extends BuckwheatCommand {
         }
 
         await this._giveMoney(chatId, id)
-        return await SkillPresenter.attack({
-            ctx,
-            attack: SkillAttack.Normal,
-            skill: devSkill,
-        })
+        return {
+            key: 'dev/done',
+            options: {
+                keyboard: await boxKeyboard(ctx, {})
+            }
+        }
     }
 
-    private async _prod(_options: BuckwheatCommandOptions): Promise<BuckwheatCommandExecuteResult> {
-        return {
-            key: 'dev/todo'
-        }
+    private async _prod(options: BuckwheatCommandOptions): Promise<BuckwheatCommandExecuteResult> {
+        const {
+            other = '',
+            ctx
+        } = options
+
+        new Promise<void>(async (resolve) => {
+            const tries = StringUtils.getNumberFromString(other, 3)
+            let total = 0
+            let min = Infinity
+            let max = -Infinity
+
+            await MessageUtils.reply(
+                ctx,
+                'dev/ping/start',
+                {
+                    vars: {
+                        tries
+                    }
+                }
+            )
+
+            for (let _ = 0; _ < tries; _++) {
+                const startTime = Date.now()
+                await ctx.api.getMe()
+
+                const elapsed = TimeUtils.getElapsed(startTime)
+                total += elapsed
+                min = Math.min(min, elapsed)
+                max = Math.max(max, elapsed)
+
+                await Bun.sleep(MILLISECONDS_IN_SECOND)
+            }
+
+            await MessageUtils.reply(
+                ctx,
+                'dev/ping/end',
+                {
+                    vars: {
+                        total,
+                        avg: total / tries,
+                        min,
+                        max
+                    }
+                }
+            )
+            resolve()
+        })
     }
 
     override async execute(options: BuckwheatCommandOptions): Promise<BuckwheatCommandExecuteResult> {

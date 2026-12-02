@@ -1,18 +1,9 @@
 import DuelistService from "../../../../db/services/duel/DuelistService"
-import type { MethodGetDataOptions, MethodPreCheckOptions, MethodExecuteOptions } from "../../../../types/skill-methods"
+import type { MethodPreCheckOptions, MethodExecuteOptions } from "../../../../types/skill-methods"
 import SkillMethod from "../base/SkillMethod"
 
 export default abstract class BaseHealMethod extends SkillMethod {
-    protected abstract _getRawData(options: MethodGetDataOptions): Promise<number>
-
-    protected override async _getData(options: MethodGetDataOptions): Promise<number> {
-        const health = await this._getRawData(options)
-        const {
-            boost
-        } = options
-        return Math.floor(health * boost)
-    }
-
+    protected override _key: string = 'heal/base'
     protected override async _precheck(_options: MethodPreCheckOptions): Promise<boolean> {
         return true
     }

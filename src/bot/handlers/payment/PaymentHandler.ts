@@ -1,5 +1,5 @@
 import { IS_DEV } from "../../../consts/env"
-import type { MyBot } from "../../../types/bot"
+import type { AllowedUpdate, MyBot } from "../../../types/bot"
 import type { PreCheckoutQueryContext, SuccessfulPaymentMessageContext } from "../../../types/contexts"
 import type { PreCheckoutResult, SuccessfulPaymentResult } from "../../../types/results"
 import ContextUtils from "../../../utils/bot/ContextUtils"
@@ -20,6 +20,7 @@ type ConvertPayloadResult<T> =
     }
 
 export default class PaymentHandler extends BaseHandler<PaymentAction<any>> {
+    protected override _allowedUpdates: AllowedUpdate[] = ['pre_checkout_query', 'message']
     private _convertPayloadToData<T = any>(payload: string): ConvertPayloadResult<T> {
         const splitEncodedData = PayloadConverter.splitEncoded(payload)
         if (!splitEncodedData) return {

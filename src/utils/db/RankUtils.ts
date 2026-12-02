@@ -49,7 +49,7 @@ export default class RankUtils {
                     max: this.max,
                 },
                 specialId: specialId ?
-                    [specialId[0], ctx.t(`rank/special-ids/${specialId[1]}`)] :
+                    specialId :
                     undefined
             }
         )

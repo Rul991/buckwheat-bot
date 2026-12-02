@@ -5,7 +5,7 @@ import type { CallbackQueryExecuteResult } from "../../../../types/results"
 import RankUtils from "../../../../utils/db/RankUtils"
 import CallbackQueryAction from "../../base/CallbackQueryAction"
 import BusinessStockMarketSlotService from "../../../../db/services/business/BusinessStockMarketSlotService"
-import BusinessUtils from "../../../../utils/business/BusinessUtils"
+import BusinessPresenter from "../../../../utils/business/BusinessPresenter"
 import MessageUtils from "../../../../utils/bot/MessageUtils"
 import BusinessService from "../../../../db/services/business/BusinessService"
 
@@ -59,7 +59,7 @@ class BusinessStockBuyButton extends CallbackQueryAction<BusinessStockBuyButtonD
             const {
                 key,
                 options: messageOptions
-            } = await BusinessUtils.showMarket({
+            } = await BusinessPresenter.showMarket({
                 ctx,
                 business,
                 slot,

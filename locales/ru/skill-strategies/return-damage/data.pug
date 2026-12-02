@@ -1,0 +1,6 @@
+include /utils/functions.pug
+
+if showType == 'info'
+    | #{formatNumber(strategy.coef * 100)}%
+else
+    | #{formatNumber(data)}

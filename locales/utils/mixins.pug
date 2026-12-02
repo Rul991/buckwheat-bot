@@ -116,7 +116,8 @@ mixin progress(options = {})
                 half,
                 empty
             } = HP_EMOJIES,
-            showNums = true
+            showNums = true,
+            showPercents = false
         } = options 
 
         const maxSymbolCount = 5
@@ -133,6 +134,8 @@ mixin progress(options = {})
     | #{result}
     if showNums
         code  (#{formatNumber(current)} / #{formatNumber(max)})
+            if showPercents
+                |  [#{formatNumber(floor(current / max * 100, 2))}%]
 
 mixin chars(options = {})
     - 
@@ -142,13 +145,15 @@ mixin chars(options = {})
             currentChars,
             maxChars,
             showNums = true,
+            showPercents,
             manaPadding = (hpTitle.length - manaTitle.length) * 2
         } = options 
     +plain_bold_param(`${EMOJIES.HP} ${hpTitle}`, '')
     +progress({
         current: currentChars.hp,
         max: maxChars.hp,
-        showNums
+        showNums,
+        showPercents
     })
     |
     +plain_bold_param(`${EMOJIES.MANA} ${manaTitle}`, ''.padEnd(manaPadding, ' '))
@@ -156,7 +161,8 @@ mixin chars(options = {})
         current: currentChars.mana,
         max: maxChars.mana,
         symbols: MANA_EMOJIES,
-        showNums
+        showNums,
+        showPercents
     })
     |
 
@@ -164,9 +170,9 @@ mixin shorten(text, length)
     - const isNeedShorten = text.length > length
 
     if isNeedShorten
-        | #{text.slice(0, length)}...
+        | !{text.slice(0, length)}...
     else
-        | #{text}
+        | !{text}
 
 mixin item(item)
     | #{item.emoji} #{item.title}

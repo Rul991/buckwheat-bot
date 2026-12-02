@@ -1,0 +1,6 @@
+include /utils/functions.pug
+
+if showType == 'info'
+    | #{formatNumber(strategy.min)}-#{formatNumber(strategy.max)}
+else
+    | #{formatNumber(data)}

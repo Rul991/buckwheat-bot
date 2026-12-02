@@ -41,10 +41,13 @@ export default class AdminUtils {
 
     static async unban(ctx: BotContext, id: number, onlyIfBanned = true): Promise<boolean> {
         if (this._isBuckwheat(ctx, id)) return false
+        const chatId = ctx.vars.chatId
+        if(!chatId) return false
 
         return await ExceptionUtils.handleAsync(
             async () => {
-                return await ctx.unbanChatMember(
+                return await ctx.api.unbanChatMember(
+                    chatId,
                     id,
                     {
                         only_if_banned: onlyIfBanned
@@ -84,11 +87,14 @@ export default class AdminUtils {
 
     static async ban(ctx: BotContext, id: number, ms: number): Promise<boolean> {
         if (this._isBuckwheat(ctx, id)) return false
+        const chatId = ctx.vars.chatId
+        if (!chatId) return false
 
         const result = await ExceptionUtils.handleAsync(
             async () => {
                 const untilDate = TimeUtils.getUntilDateInSeconds(ms)
-                return await ctx.banChatMember(
+                return await ctx.api.banChatMember(
+                    chatId,
                     id,
                     {
                         until_date: untilDate
@@ -107,11 +113,14 @@ export default class AdminUtils {
 
     static async mute(ctx: BotContext, id: number, ms: number): Promise<boolean> {
         if (this._isBuckwheat(ctx, id)) return false
+        const chatId = ctx.vars.chatId
+        if (!chatId) return false
 
         const result = await ExceptionUtils.handleAsync(
             async () => {
                 const untilDate = TimeUtils.getUntilDateInSeconds(ms)
-                return await ctx.restrictChatMember(
+                return await ctx.api.restrictChatMember(
+                    chatId,
                     id,
                     {
                         can_add_web_page_previews: false,
@@ -148,10 +157,13 @@ export default class AdminUtils {
 
     static async unmute(ctx: BotContext, id: number): Promise<boolean> {
         if (this._isBuckwheat(ctx, id)) return false
+        const chatId = ctx.vars.chatId
+        if (!chatId) return false
 
         return ExceptionUtils.handleAsync(
             async () => {
-                return await ctx.promoteChatMember(
+                return await ctx.api.promoteChatMember(
+                    chatId,
                     id,
                 )
             },
@@ -162,7 +174,11 @@ export default class AdminUtils {
     static async setAdminTag(ctx: BotContext, id: number, tag: string): Promise<boolean> {
         return await ExceptionUtils.handleAsync(
             async () => {
-                const isPromote = await ctx.promoteChatMember(
+                const chatId = ctx.vars.chatId
+                if (!chatId) return false
+                
+                const isPromote = await ctx.api.promoteChatMember(
+                    chatId,
                     id,
                     {
                         can_manage_chat: !!tag.length

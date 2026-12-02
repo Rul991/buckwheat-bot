@@ -70,6 +70,8 @@ class ChatService extends BaseService<typeof Chat> {
 
     async getByIds(ids: number[]): Promise<Map<number, Chat>> {
         const map = new Map<number, Chat>()
+        if(!ids.length) return map
+        
         const chats = await this._repo.find({
             id: {
                 $in: ids

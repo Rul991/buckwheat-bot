@@ -7,6 +7,8 @@ import RankUtils from "../../../../utils/db/RankUtils"
 import BalanceService from "../../../../db/services/money/BalanceService"
 import RandomUtils from "../../../../utils/math/RandomUtils"
 import MessageUtils from "../../../../utils/bot/MessageUtils"
+import TtlCache from "../../../../utils/cache/TtlCache"
+import RandomPrizeOpeningService from "../../../../db/services/box/RandomPrizeOpeningService"
 
 class OpenRandomPrizeButton extends CallbackQueryAction<EmptyButtonData> {
     private readonly _award = {
@@ -15,6 +17,13 @@ class OpenRandomPrizeButton extends CallbackQueryAction<EmptyButtonData> {
         best: 100,
         bestKey: 1
     } as const
+    private readonly _cacheTtl = 60_000
+    private readonly _cacheMaxSize = 1000
+
+    private _cache: TtlCache<string, true> = new TtlCache({
+        ttl: this._cacheTtl,
+        maxSize: this._cacheMaxSize
+    })
 
     override schema: GenMessage<EmptyButtonData> = EmptyButtonDataSchema
     override defaultTextKey: string = 'box/open-button'
@@ -41,6 +50,11 @@ class OpenRandomPrizeButton extends CallbackQueryAction<EmptyButtonData> {
             id,
             ctx
         } = options
+        const msgId = ctx.msgId
+
+        const key = `${chatId}:${id}:${msgId}`
+        const isOpened = this._cache.get(key)
+        if(isOpened) return
 
         const botId = ctx.me.id
         const botBalance = await BalanceService.get(chatId, botId)
@@ -49,18 +63,16 @@ class OpenRandomPrizeButton extends CallbackQueryAction<EmptyButtonData> {
         const user = await ctx.vars.user.get()
         const gift = this._getMoney(botMoney)
 
-        await MessageUtils.deleteMessages(ctx)
+        this._cache.set(key, true)
         await Promise.all([
-            BalanceService.add({
+            MessageUtils.deleteMessages(ctx),
+            BalanceService.transfer({
                 chatId,
-                id,
+                target: id,
+                owner: botId,
                 money: gift
             }),
-            BalanceService.add({
-                chatId,
-                id: botId,
-                money: -gift
-            }),
+            RandomPrizeOpeningService.open(chatId, id),
             MessageUtils.reply(
                 ctx,
                 'box/opened',

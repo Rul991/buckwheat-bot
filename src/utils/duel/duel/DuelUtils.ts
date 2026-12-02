@@ -23,6 +23,7 @@ export default class DuelUtils {
             0,
             duel.duelists.length - 1
         )
+        const newDuelist = duel.duelists[newIndex]!
 
         Logger.debug(
             'DuelUtils.getEnemy',
@@ -30,10 +31,11 @@ export default class DuelUtils {
                 index,
                 newIndex,
                 duelists: duel.duelists,
-                currentDuelist
+                currentDuelist,
+                newDuelist
             }
         )
-        return duel.duelists[newIndex]!
+        return newDuelist
     }
 
     static onDuel(duel: Duel, id: number): boolean {

@@ -9,6 +9,7 @@ import MessageUtils from "../../../../utils/bot/MessageUtils"
 import BusinessService from "../../../../db/services/business/BusinessService"
 import { MAX_BUSINESS_STAKES } from "../../../../consts/number"
 import { businessShowKeyboard } from "../../../keyboards/business"
+import BusinessPresenter from "../../../../utils/business/BusinessPresenter"
 
 class BusinessShowButton extends CallbackQueryAction<BusinessShowButtonData> {
     override schema: GenMessage<BusinessShowButtonData> = BusinessShowButtonDataSchema
@@ -57,7 +58,10 @@ class BusinessShowButton extends CallbackQueryAction<BusinessShowButtonData> {
             'business/message/stock/show',
             {
                 vars: {
-                    business,
+                    business: {
+                        ...business,
+                        displayType: BusinessPresenter.getType(ctx, business.type)
+                    },
                     stock: {
                         ...stock,
                         max: MAX_BUSINESS_STAKES

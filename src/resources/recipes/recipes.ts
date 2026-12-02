@@ -88,7 +88,7 @@ export const lootboxRecipe = new Recipe({
     materials: [
         {
             item: lootboxMaterialItem,
-            count: 32
+            count: 36
         }
     ],
     result: {

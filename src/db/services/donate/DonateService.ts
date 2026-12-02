@@ -7,19 +7,9 @@ class DonateService extends BaseService<typeof Donate> {
         super(Donate)
     }
 
-    async getTop(chatId: number): Promise<TopValues[]> {
+    async getTop(): Promise<TopValues[]> {
         const map = new Map<number, number>()
-        const ids = await this._repo.model.distinct(
-            'id',
-            {
-                chatId
-            }
-        )
-        const donates = await this._repo.find({
-            id: {
-                $in: ids
-            }
-        })
+        const donates = await this._repo.find()
 
         for (const donate of donates) {
             const id = donate.id

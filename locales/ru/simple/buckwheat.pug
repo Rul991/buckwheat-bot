@@ -1,7 +1,15 @@
 include /utils/mixins.pug
 
-+random([
-    'Ты зачем мое имя дважды назвал?',
-    'Зачем ты мое имя дважды назвал?',
-    'Зачем ты мое имя дважды назвал?\nЗачем ты мое имя дважды назвал?',
-])
+-
+    const words = args.filter(v => aliases.includes(v.toLowerCase()))
+    words.push('бак')
+
+    const text = choose([
+        `Ты зачем мое имя ${words.length > 1 ? `${formatNumber(words.length + 1)} разов` : 'дважды'} назвал?`,
+        `Зачем ты мое имя ${words.length > 1 ? `${formatNumber(words.length + 1)} разов` : 'дважды'} назвал?`,
+    ])
+
+
+for word in words.slice(0, 20)
+    | #{text}
+    |

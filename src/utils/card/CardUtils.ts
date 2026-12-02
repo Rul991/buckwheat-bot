@@ -23,11 +23,11 @@ type ShowShopOptions = {
 export default class CardUtils {
     private static _rarityToLootboxMaterials = [
         1,
-        2,
-        4,
+        3,
         8,
-        64,
-        128,
+        21,
+        55,
+        90,
     ]
 
     static getRarity(): number {

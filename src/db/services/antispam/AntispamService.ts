@@ -1,3 +1,4 @@
+import { IS_DEV } from "../../../consts/env"
 import { NO_ANTISPAM_MESSAGE_COUNT } from "../../../consts/number"
 import { antispamMessageSetting, antispamPeriodSetting } from "../../../resources/settings/chat"
 import Logger from "../../../utils/logs/Logger"
@@ -37,6 +38,7 @@ class AntispamService extends BaseService<typeof Antispam> {
     }
 
     async addAndCheck(chatId: number, id: number): Promise<boolean> {
+        if(IS_DEV) return false
         const antispam = await this.add(id)
         const notSpamTimeSettingValue = await SettingValueService.get({
             id: chatId,

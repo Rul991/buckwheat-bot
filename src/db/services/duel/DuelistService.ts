@@ -98,8 +98,8 @@ class DuelistService extends BaseService<typeof Duelist> {
                     id
                 },
                 {
-                    hp: maxHp,
-                    mana: maxMana
+                    hp: Math.min(maxHp, found.hp),
+                    mana: Math.min(maxMana, found.mana)
                 }
             ))!
         }
@@ -257,8 +257,19 @@ class DuelistService extends BaseService<typeof Duelist> {
             ok: true,
             damage,
             shieldDestroyed,
-            isDead: ctx.me.id != target && newHp <= DEAD_HEALTH
+            isDead: shieldDestroyed && ctx.me.id != target && newHp <= DEAD_HEALTH
         }
+    }
+
+    async wipeShields(chatId: number) {
+        return await this._repo.updateMany(
+            {
+                chatId,
+            },
+            {
+                shield: 0
+            }
+        )
     }
 }
 

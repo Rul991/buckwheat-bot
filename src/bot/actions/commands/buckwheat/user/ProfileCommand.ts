@@ -1,3 +1,4 @@
+import type { Message } from "grammy/types"
 import { MAX_NAME_LENGTH } from "../../../../../consts/lengths"
 import { DESCRIPTION_PROFILE_PLACE_EMOJI } from "../../../../../consts/texts"
 import type Chat from "../../../../../db/entities/chat/Chat"
@@ -18,6 +19,7 @@ import type { BotContext } from "../../../../../types/bot"
 import type { MessageTextContext } from "../../../../../types/contexts"
 import type { ReplyOptions } from "../../../../../types/options"
 import type { BuckwheatCommandExecuteResult } from "../../../../../types/results"
+import ChatMemberUtils from "../../../../../utils/bot/ChatMemberUtils"
 import ContextUtils from "../../../../../utils/bot/ContextUtils"
 import MessageUtils from "../../../../../utils/bot/MessageUtils"
 import ClassUtils from "../../../../../utils/db/ClassUtils"
@@ -163,7 +165,7 @@ export default class ProfileCommand extends BuckwheatCommand {
         key,
         ava,
         messageOptions
-    }: ReplyMediaOptions): Promise<void> {
+    }: ReplyMediaOptions): Promise<Message | undefined> {
         const fileId = ava.fileId
         const type = ava.type
         const replyOptions = {
@@ -172,21 +174,21 @@ export default class ProfileCommand extends BuckwheatCommand {
         }
 
         if (type == 'image') {
-            await MessageUtils.replyPhoto(
+            return await MessageUtils.replyPhoto(
                 ctx,
                 fileId,
                 replyOptions
             )
         }
         else if (type == 'video') {
-            await MessageUtils.replyVideo(
+            return await MessageUtils.replyVideo(
                 ctx,
                 fileId,
                 replyOptions
             )
         }
         else if (type == 'animation') {
-            await MessageUtils.replyGif(
+            return await MessageUtils.replyGif(
                 ctx,
                 fileId,
                 replyOptions
@@ -236,7 +238,7 @@ export default class ProfileCommand extends BuckwheatCommand {
         const spawnDate = TimeUtils.getElapsed(+user.createdAt)
         const updateDate = TimeUtils.getElapsed(+user.updatedAt)
 
-        const isLeft = await ContextUtils.hasStatus(
+        const isLeft = await ChatMemberUtils.hasStatus(
             ctx,
             ['kicked', 'left'],
             {
@@ -303,12 +305,24 @@ export default class ProfileCommand extends BuckwheatCommand {
             messageOptions
         )
         if (ava && ava.fileId) {
-            await this._replyMedia({
+            const media = await this._replyMedia({
                 ctx,
                 key,
                 ava,
                 messageOptions
             })
+            
+            if (media === undefined) {
+                await UserAvaService.set(
+                    chatId,
+                    user.id,
+                    undefined
+                )
+                return {
+                    key,
+                    options: messageOptions
+                }
+            }
         }
         else {
             return {

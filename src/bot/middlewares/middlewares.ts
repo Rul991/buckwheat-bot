@@ -8,7 +8,7 @@ import LevelService from "../../db/services/level/LevelService"
 import BalanceService from "../../db/services/money/BalanceService"
 import UserService from "../../db/services/user/UserService"
 import type { BotContext } from "../../types/bot"
-import ContextUtils from "../../utils/bot/ContextUtils"
+import ChatMemberUtils from "../../utils/bot/ChatMemberUtils"
 import LazyValue from "../../utils/cache/LazyValue"
 import RankUtils from "../../utils/db/RankUtils"
 import ExperienceUtils from "../../utils/level/ExperienceUtils"
@@ -28,7 +28,7 @@ export const setContextVarsAndData = async (ctx: BotContext, next: () => Promise
         id,
         chatMember: new LazyValue(
             async () => {
-                return await ContextUtils.getChatMember(
+                return await ChatMemberUtils.getChatMember(
                     ctx,
                     {
                         chatId,
@@ -100,11 +100,6 @@ export const setContextVarsAndData = async (ctx: BotContext, next: () => Promise
             duel: new LazyValue(
                 async () => {
                     return chatId ? await DuelService.get(chatId) : undefined
-                }
-            ),
-            currentStep: new LazyValue(
-                async () => {
-                    return chatId ? await DuelStepService.getCurrent(chatId) : undefined
                 }
             ),
             currentDuelist: new LazyValue(

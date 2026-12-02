@@ -11,6 +11,7 @@ import BuckwheatCommand from "../../../base/BuckwheatCommand"
 export default abstract class AdminCommand extends BuckwheatCommand {
     protected _showTime: boolean = true
     protected _canUseOnSelf: boolean = false
+    protected _checkReplyRank: boolean = true
 
     override needData: boolean = true
     override isSupportReply: boolean = true
@@ -50,7 +51,7 @@ export default abstract class AdminCommand extends BuckwheatCommand {
             user
         const replyRank = replyUser?.rank ?? RankUtils.min
 
-        if (!isSelf && !RankUtils.has(userRank, replyRank + 1)) {
+        if (this._checkReplyRank && !isSelf && !RankUtils.has(userRank, replyRank + 1)) {
             return {
                 key: 'admin/total/low-rank',
                 options: {

@@ -4,7 +4,7 @@ import { antispamMuteSetting } from "../../../resources/settings/chat"
 import type { MessageActionOptions } from "../../../types/action-options"
 import type { ChatTypes } from "../../../types/unions"
 import AdminUtils from "../../../utils/bot/AdminUtils"
-import ContextUtils from "../../../utils/bot/ContextUtils"
+import ChatMemberUtils from "../../../utils/bot/ChatMemberUtils"
 import MessageUtils from "../../../utils/bot/MessageUtils"
 import MessageAction from "../base/MessageAction"
 
@@ -19,7 +19,7 @@ export default class AntispamMessageAction extends MessageAction {
         } = options
 
         const chatMember = await ctx.vars.chatMember.get()
-        const hasStatus = ContextUtils.hasStatusByChatMember(
+        const hasStatus = ChatMemberUtils.hasStatusByChatMember(
             chatMember,
             ['administrator', 'creator']
         ) ?? false

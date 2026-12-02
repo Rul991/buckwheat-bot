@@ -1,5 +1,6 @@
 import { UNKNOWN_NAME } from "../../consts/texts"
 import InventoryItem from "../../db/entities/items/InventoryItem"
+import RandomPrizeOpeningService from "../../db/services/box/RandomPrizeOpeningService"
 import UserCardService from "../../db/services/card/UserCardService"
 import DonateService from "../../db/services/donate/DonateService"
 import GameService from "../../db/services/game/GameService"
@@ -188,8 +189,8 @@ export default class TopUtils {
 
         new TopSubCommand({
             key: 'donate',
-            getUnsortedValuesCallback: async (_ctx, chatId) => {
-                return await DonateService.getTop(chatId)
+            getUnsortedValuesCallback: async (_ctx, _chatId) => {
+                return await DonateService.getTop()
             }
         }),
 
@@ -331,6 +332,19 @@ export default class TopUtils {
             hasTotalCount: false,
             hasWinner: true
         }),
+
+        new TopSubCommand({
+            key: 'box',
+            getUnsortedValuesCallback: async (_ctx, chatId) => {
+                const boxes = await RandomPrizeOpeningService.getAllByChatId(chatId)
+                return boxes.map(v => {
+                    return {
+                        id: v.id,
+                        value: v.count
+                    }
+                })
+            }
+        })
     ]
 
     static keys = Object.keys(this._subCommands).map(v => +v)

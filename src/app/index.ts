@@ -26,7 +26,8 @@ const setup = async () => {
         ItemUtils.setup(inventoryItems),
         FaqUtils.setup(),
         SkillRegistry.setup(...skills, ...effects),
-        RecipeUtils.setup(recipes)
+        RecipeUtils.setup(recipes),
+        Logger.setup()
     ])
 }
 
@@ -35,11 +36,11 @@ const dev = async (): Promise<boolean | void> => {
 }
 
 const main = async () => {
+    await setup()
     Logger.log('[db] connecting')
     await connectDatabase()
     Logger.log('[db] connected')
 
-    await setup()
     if (IS_PROD || (await dev() ?? true)) {
         Logger.log('[bot] starting')
         await runBot()

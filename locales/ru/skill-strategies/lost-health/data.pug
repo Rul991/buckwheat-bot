@@ -1,0 +1,6 @@
+include /utils/functions.pug
+
+if showType == 'info'
+    | #{formatNumber(strategy.value)}
+else
+    | #{formatNumber(data)}

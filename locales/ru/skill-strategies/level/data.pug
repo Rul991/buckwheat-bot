@@ -1,0 +1,6 @@
+include /utils/functions.pug
+
+if showType == 'info'
+    | #{formatNumber(strategy.value.start - strategy.value.up)} + #{formatNumber(strategy.value.up)} * ур. закл-ля
+else
+    | #{formatNumber(data)}

@@ -1,4 +1,3 @@
-
 export type Characteristics = {
     hp: number
     mana: number

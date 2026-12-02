@@ -11,7 +11,9 @@ import ChatService from "../../../../db/services/chat/ChatService"
 import type Chat from "../../../../db/entities/chat/Chat"
 import LinkButton from "./LinkButton"
 
-class LinkScrollerButton extends ScrollerButton<Chat, LinkScrollerButtonData> {
+type T = Chat | undefined
+
+class LinkScrollerButton extends ScrollerButton<T, LinkScrollerButtonData> {
     override schema: GenMessage<LinkScrollerButtonData> = LinkScrollerButtonDataSchema
     override minimumRank: number = RankUtils.min
     override settingId: number = 112
@@ -20,7 +22,7 @@ class LinkScrollerButton extends ScrollerButton<Chat, LinkScrollerButtonData> {
     protected override _isNeedCache: boolean = true
     protected override _objectsPerPage: number = 5
     
-    protected override async _getRawObjects(options: CallbackQueryActionOptions<LinkScrollerButtonData>): Promise<Chat[]> {
+    protected override async _getRawObjects(options: CallbackQueryActionOptions<LinkScrollerButtonData>): Promise<T[]> {
         const {
             id
         } = options
@@ -28,10 +30,13 @@ class LinkScrollerButton extends ScrollerButton<Chat, LinkScrollerButtonData> {
         const linkedChat = await LinkedChatService.get(id)
         const linkedChats = linkedChat?.linkedChats ?? []
         const chats = await ChatService.getByIds(linkedChats)
-        return chats.values().toArray()
+        
+        return linkedChats.map(v => {
+            return chats.get(v)
+        })
     }
 
-    protected override async _getKeyboard(options: ScrollerButtonEditMessageOptions<Chat, LinkScrollerButtonData>): Promise<InlineKeyboard> {
+    protected override async _getKeyboard(options: ScrollerButtonEditMessageOptions<T, LinkScrollerButtonData>): Promise<InlineKeyboard> {
         const keyboard = new InlineKeyboard()
         const {
             slicedObjects: chats,
@@ -41,6 +46,7 @@ class LinkScrollerButton extends ScrollerButton<Chat, LinkScrollerButtonData> {
         const bigId = BigInt(id)
 
         chats.forEach((chat, index) => {
+            if(!chat) return
             keyboard.add(
                 LinkButton.button({
                     ctx,
@@ -58,7 +64,7 @@ class LinkScrollerButton extends ScrollerButton<Chat, LinkScrollerButtonData> {
         return keyboard.toFlowed(1)
     }
 
-    protected override async _editMessage(_options: ScrollerButtonEditMessageOptions<Chat, LinkScrollerButtonData>): Promise<ScrollerButtonEditMessageResult> {
+    protected override async _editMessage(_options: ScrollerButtonEditMessageOptions<T, LinkScrollerButtonData>): Promise<ScrollerButtonEditMessageResult> {
         return {
             key: 'link/private'
         }

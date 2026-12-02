@@ -7,6 +7,7 @@ import PaymentUtils from "../../../utils/payment/PaymentUtils"
 import BalanceService from "../../../db/services/money/BalanceService"
 import DonateService from "../../../db/services/donate/DonateService"
 import Donate from "../../../db/entities/donate/Donate"
+import UserService from "../../../db/services/user/UserService"
 
 class DonatePaymentAction extends PaymentAction<DonatePaymentData> {
     override schema: GenMessage<DonatePaymentData> = DonatePaymentDataSchema
@@ -22,14 +23,16 @@ class DonatePaymentAction extends PaymentAction<DonatePaymentData> {
         const {
             payment,
             id,
-            ctx,
             data
         } = options
 
         const stars = payment.total_amount
         const money = PaymentUtils.getMoneyByStars(stars)
-        const user = await ctx.vars.user.get()
         const chatId = Number(data.chatId)
+        const user = await UserService.get(
+            chatId,
+            id
+        )
 
         await Promise.all([
             BalanceService.add({

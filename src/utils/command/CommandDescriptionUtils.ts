@@ -2,6 +2,7 @@ import type ShowableAction from "../../bot/actions/base/ShowableAction"
 import { CommandType } from "../../protos/commands_pb"
 import type { BotContext } from "../../types/bot"
 import type { CommandDescription } from "../../types/command"
+import RandomUtils from "../math/RandomUtils"
 
 export default class CommandDescriptionUtils {
     private static _descriptionsByTypes: Record<CommandType, Map<string, CommandDescription>> = {
@@ -65,6 +66,12 @@ export default class CommandDescriptionUtils {
 
     static getArray(type: CommandType): CommandDescription[] {
         return this._descriptionArraysByTypes[type].values().toArray()
+    }
+
+    static getRandom(type: CommandType): CommandDescription | undefined {
+        return RandomUtils.choose(
+            this.getArray(type)
+        )
     }
 
     static getRendered(ctx: BotContext, commandDescription: CommandDescription): CommandDescription {

@@ -1,5 +1,6 @@
 import DuelistService from "../../../../../db/services/duel/DuelistService"
 import SelectedGunService from "../../../../../db/services/gun/SelectedGunService"
+import LevelService from "../../../../../db/services/level/LevelService"
 import UserService from "../../../../../db/services/user/UserService"
 import { characters } from "../../../../../resources/duels/characters/characters"
 import type { BuckwheatCommandOptions } from "../../../../../types/action-options"
@@ -29,7 +30,7 @@ export default class CharsCommand extends BuckwheatCommand {
         const isSelf = replyId == id
 
         const user = isSelf ? await ctx.vars.user.get() : await UserService.get(chatId, replyId)
-        const level = await ctx.vars.level.get()
+        const level = isSelf ? await ctx.vars.level.get() : await LevelService.getCurrentLevel(chatId, replyId)
 
         const className = user?.className ?? ClassUtils.defaultClassName
         const isPlayer = ClassUtils.isPlayer(className)

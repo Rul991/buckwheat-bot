@@ -3,7 +3,7 @@ import ChatService from "../../../db/services/chat/ChatService"
 import LinkedChatService from "../../../db/services/chat/LinkedChatService"
 import type { MessageActionOptions } from "../../../types/action-options"
 import type { ChatTypes } from "../../../types/unions"
-import ContextUtils from "../../../utils/bot/ContextUtils"
+import ChatMemberUtils from "../../../utils/bot/ChatMemberUtils"
 import MessageUtils from "../../../utils/bot/MessageUtils"
 import MessageAction from "../base/MessageAction"
 
@@ -18,7 +18,7 @@ export default class PrivateMessageAction extends MessageAction {
         } = options
 
         const chatMember = await ctx.vars.chatMember.get()
-        const isNotInChat = ContextUtils.hasStatusByChatMember(
+        const isNotInChat = ChatMemberUtils.hasStatusByChatMember(
             chatMember,
             [
                 'kicked',

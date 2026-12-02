@@ -13,4 +13,4 @@ include /utils/functions.pug
 if max.need && raw > max.value
     | #{EMOJIES.INFINITY}
 else 
-    | #{formatNumber(value)}#{timeValues[type]}
+    | #{parts.map(p => `${formatNumber(p.value)}${timeValues[p.type]}`).join('')}

@@ -30,12 +30,16 @@ export default class DuelEffect extends BaseEntity {
     @prop()
     skillId: number
 
+    @prop()
+    power: number
+
     constructor({
         chatId,
         target,
         caster,
         steps,
-        skill
+        skill,
+        power
     }: ConstructorOptions) {
         super()
         
@@ -45,5 +49,6 @@ export default class DuelEffect extends BaseEntity {
 
         this.steps = steps
         this.skillId = skill.id
+        this.power = power
     }
 }

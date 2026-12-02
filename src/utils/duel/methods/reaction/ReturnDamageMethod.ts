@@ -1,26 +1,10 @@
 import DuelistService from "../../../../db/services/duel/DuelistService"
-import DuelStepService from "../../../../db/services/duel/DuelStepService"
-import type { MethodGetDataOptions, MethodPreCheckOptions, MethodExecuteOptions } from "../../../../types/skill-methods"
+import type { MethodPreCheckOptions, MethodExecuteOptions } from "../../../../types/skill-methods"
+import ReturnDamageSkillMethodStrategy from "../../strategies/control/ReturnDamageSkillMethodStrategy"
 import SkillMethod from "../base/SkillMethod"
 
 export default class ReturnDamageMethod extends SkillMethod {
     protected override _key: string = 'reaction/return-damage'
-    coef: number
-
-    protected override async _getData(options: MethodGetDataOptions): Promise<number> {
-        const {
-            chatId,
-            target,
-            boost
-        } = options
-
-        const step = await DuelStepService.getLastByDuelist(
-            chatId,
-            target.id
-        )
-        const damage = step?.damage ?? 0
-        return Math.floor(damage * boost * this.coef)
-    }
 
     protected override async _precheck(_options: MethodPreCheckOptions): Promise<boolean> {
         return true
@@ -43,7 +27,6 @@ export default class ReturnDamageMethod extends SkillMethod {
     }
 
     constructor(coef: number) {
-        super()
-        this.coef = coef
+        super(new ReturnDamageSkillMethodStrategy(coef))
     }
 }

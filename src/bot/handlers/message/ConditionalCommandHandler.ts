@@ -1,9 +1,10 @@
-import type { MyBot } from "../../../types/bot"
+import type { AllowedUpdate, MyBot } from "../../../types/bot"
 import CommandUtils from "../../../utils/command/CommandUtils"
 import type ConditionalCommand from "../../actions/base/ConditionalCommand"
 import BaseHandler from "../base/BaseHandler"
 
 export default class ConditionalCommandHandler extends BaseHandler<ConditionalCommand> {
+    protected override _allowedUpdates: AllowedUpdate = 'message'
     override async setup(bot: MyBot): Promise<void> {
         bot.on(
             'message',

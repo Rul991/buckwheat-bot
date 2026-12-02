@@ -240,6 +240,12 @@ import DuelFightButton from "../bot/actions/callback-query/duel/DuelFightButton"
 import DuelEffectsButton from "../bot/actions/callback-query/duel/DuelEffectsButton"
 import DuelSkillsButton from "../bot/actions/callback-query/duel/DuelSkillsButton"
 import DuelSkillUseButton from "../bot/actions/callback-query/duel/DuelSkillUseButton"
+import ChatMemberHandler from "../bot/handlers/chat-member/ChatMemberHandler"
+import UpdateCacheChatMemberAction from "../bot/actions/chat-member/UpdateCacheChatMemberAction"
+import NewChatTitleMessageAction from "../bot/actions/message/NewChatTitleMessageAction"
+import MigrateFromChatIdMessageAction from "../bot/actions/message/MigrateFromChatIdMessageAction"
+import ChatJoinRequestHandler from "../bot/handlers/chat-join-request/ChatJoinRequestHandler"
+import HandleChatJoinRequestAction from "../bot/actions/chat-join-request/HandleChatJoinRequestAction"
 
 export const runBot = async () => {
     const bot = new TelegramBot()
@@ -288,6 +294,16 @@ export const runBot = async () => {
                 SellCardConversation,
                 ShortCommandAddConversation,
                 BusinessStockSellConversation,
+            ),
+
+        new ChatMemberHandler()
+            .add(
+                new UpdateCacheChatMemberAction(),
+            ),
+
+        new ChatJoinRequestHandler()
+            .add(
+                new HandleChatJoinRequestAction(),
             ),
 
         new CallbackQueryHandler()
@@ -405,6 +421,7 @@ export const runBot = async () => {
             .add(
                 new ChannelMessageAction(),
                 new PrivateMessageAction(),
+                new NewChatTitleMessageAction(),
                 new CreateProfileAction(),
                 new AntispamMessageAction(),
                 new NewMessageAction(),
@@ -413,6 +430,7 @@ export const runBot = async () => {
                 new RandomPrizeMessageAction(),
                 new RandomStickerMessageAction(),
                 new StopForwardMessageAction(),
+                new MigrateFromChatIdMessageAction(),
             ),
 
         new NewChatMemberHandler()

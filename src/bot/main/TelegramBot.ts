@@ -1,5 +1,5 @@
 import { Bot, HttpError } from "grammy"
-import type { MyBot } from "../../types/bot"
+import type { AllowedUpdate, MyBot } from "../../types/bot"
 import { BASE_URL, BOT_TOKEN, CHAT_ID, DEV_ID, IS_DEV, IS_PROD } from "../../consts/env"
 import type BaseHandler from "../handlers/base/BaseHandler"
 import type BaseAction from "../actions/base/BaseAction"
@@ -14,17 +14,11 @@ import { conversations } from "@grammyjs/conversations"
 import { setContextVarsAndData } from "../middlewares/middlewares"
 import { MILLISECONDS_IN_SECOND, SECONDS_IN_MINUTE } from "../../consts/time"
 import CommandUtils from "../../utils/command/CommandUtils"
-import TotalService from "../../db/services/total/TotalService"
-import ChatService from "../../db/services/chat/ChatService"
-import SettingValueService from "../../db/services/settings/SettingValueService"
-import { autoJoinSetting } from "../../resources/settings/chat"
-import { AUTO_ALLOW_JOIN_REQUEST_SYMBOL, DO_NOTHING_JOIN_REQUEST_SYMBOL } from "../../consts/texts"
-import ContextUtils from "../../utils/bot/ContextUtils"
-import { startJoinRequestKeyboard } from "../keyboards/chat-join-request"
 
 export default class TelegramBot {
     private _bot: MyBot
     private _handlers: BaseHandler<BaseAction>[]
+    private _allowedUpdates: Set<AllowedUpdate>
 
     constructor() {
         this._bot = new Bot(
@@ -36,10 +30,16 @@ export default class TelegramBot {
             }
         ) as MyBot
         this._handlers = []
+        this._allowedUpdates = new Set()
     }
 
     add(...handlers: BaseHandler<BaseAction>[]) {
         this._handlers.push(...handlers)
+        for (const handler of handlers) {
+            for (const update of handler.allowedUpdates) {
+                this._allowedUpdates.add(update)
+            }
+        }
     }
 
     private async _setupMiddlewares() {
@@ -67,6 +67,7 @@ export default class TelegramBot {
             })
         )
 
+        Logger.log('[i18n] started')
         const i18nMiddleware = i18n({
             folder: 'locales',
             defaultLocale: 'ru',
@@ -76,6 +77,7 @@ export default class TelegramBot {
             }),
             needCache: IS_PROD,
         })
+        Logger.log('[i18n] ended')
 
         this._bot.i18n = i18nMiddleware.i18n
         this._bot.use(i18nMiddleware)
@@ -89,79 +91,6 @@ export default class TelegramBot {
                 Logger.system('conversations.onExit', id, ctx.chat, ctx.from, ctx.message)
             },
         }))
-    }
-
-    private async _setupOnMiddlewares() {
-        this._bot.on(
-            ':migrate_from_chat_id',
-            async (ctx) => {
-                const oldChatId = ctx.msg.migrate_from_chat_id
-                const newChatId = ctx.msg.migrate_to_chat_id
-                if (!newChatId) return
-
-                await TotalService.migrate(
-                    oldChatId,
-                    newChatId
-                )
-            }
-        )
-
-        this._bot.on(
-            ':new_chat_title',
-            async ctx => {
-                if (ctx.chat.type == 'private') return
-
-                const chatId = ctx.vars.chatId
-                if (!chatId) return
-
-                const newChatTitle = ctx.msg.new_chat_title
-                const newChat = await ChatService.update(
-                    chatId,
-                    {
-                        title: newChatTitle
-                    }
-                )
-                if (newChat) {
-                    ctx.vars.chat.set(newChat)
-                }
-            }
-        )
-
-        this._bot.on(
-            'chat_join_request',
-            async ctx => {
-                const id = ctx.vars.id
-                const chatId = ctx.vars.chatId
-                if (!chatId) return
-
-                const settingValue = await SettingValueService.get({
-                    id: chatId,
-                    setting: autoJoinSetting
-                })
-
-                const autoJoinValue = settingValue.value
-                if (autoJoinValue == DO_NOTHING_JOIN_REQUEST_SYMBOL) return
-                else if (autoJoinValue == AUTO_ALLOW_JOIN_REQUEST_SYMBOL) {
-                    await ContextUtils.approveChatJoinRequest(ctx, id)
-                    return
-                }
-
-                await MessageUtils.reply(
-                    ctx,
-                    'chat-join-request/message',
-                    {
-                        vars: {
-                            user: {
-                                id,
-                                name: ctx.from.first_name,
-                                username: ctx.from.username
-                            }
-                        },
-                        keyboard: await startJoinRequestKeyboard(ctx, { id })
-                    }
-                )
-            }
-        )
     }
 
     private async _setupTransformers() {
@@ -192,7 +121,6 @@ export default class TelegramBot {
 
     private async _setup() {
         await this._setupMiddlewares()
-        await this._setupOnMiddlewares()
         await this._setupHandlers()
         await this._setupTransformers()
         await this._catch()
@@ -204,7 +132,7 @@ export default class TelegramBot {
                 ctx
             } = e
 
-            if(e.error instanceof HttpError) {
+            if (e.error instanceof HttpError) {
                 throw e.error
             }
 
@@ -234,24 +162,27 @@ export default class TelegramBot {
     async run() {
         await this._setup()
 
+        const allowedUpdates = this._allowedUpdates.values().toArray()
         return this._bot.start({
             drop_pending_updates: IS_PROD,
+            allowed_updates: allowedUpdates,
             onStart: async (botInfo) => {
-                Logger.log(botInfo)
+                Logger.log(
+                    '[bot]',
+                    {
+                        ...botInfo,
+                        allowedUpdates,
+                    }
+                )
                 if (IS_DEV) return
 
-                try {
-                    this._bot.api.sendMessage(
-                        CHAT_ID,
-                        START_MESSAGE,
-                        {
-                            parse_mode: 'HTML'
-                        }
-                    )
-                }
-                catch (e) {
-                    Logger.error('bot.onStart', e)
-                }
+                this._bot.api.sendMessage(
+                    CHAT_ID,
+                    START_MESSAGE,
+                    {
+                        parse_mode: 'HTML'
+                    }
+                ).catch(e => Logger.error('bot.onStart', e))
             },
         })
     }

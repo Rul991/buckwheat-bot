@@ -20,6 +20,15 @@ import WorkService from "../work/WorkService"
 import AwardService from "../award/AwardService"
 import DonateService from "../donate/DonateService"
 import MarriageService from "../marriage/MarriageService"
+import BusinessStockService from "../business/BusinessStockService"
+import BusinessStockMarketSlotService from "../business/BusinessStockMarketSlotService"
+import BusinessService from "../business/BusinessService"
+import ShopCardService from "../card/ShopCardService"
+import DuelService from "../duel/DuelService"
+import DuelEffectService from "../duel/DuelEffectService"
+import DuelStepService from "../duel/DuelStepService"
+import SelectedSkillsService from "../duel/SelectedSkillsService"
+import UserCardService from "../card/UserCardService"
 
 type Service<T extends Record<string, any>> = {
     migrate(filter: T, value: T): Promise<unknown>
@@ -35,8 +44,14 @@ export default class TotalService {
     static readonly migrateChatIdServices: ChatIdService[] = [
         AwardService,
         BalanceService,
+        BusinessService,
+        BusinessStockMarketSlotService,
+        BusinessStockService,
         DonateService,
+        DuelEffectService,
         DuelistService,
+        DuelService,
+        DuelStepService,
         GameService,
         GeneratorService,
         GreedBoxService,
@@ -48,6 +63,9 @@ export default class TotalService {
         RouletteService,
         RuleService,
         SelectedGunService,
+        SelectedSkillsService,
+        ShopCardService,
+        UserCardService,
         UserService,
         WorkService
     ]
@@ -64,6 +82,12 @@ export default class TotalService {
         GeneratorService,
         MarketSlotService,
         GreedBoxService,
+        BusinessStockService,
+        BusinessStockMarketSlotService,
+        BusinessService,
+        ShopCardService,
+        UserCardService,
+        // clan balance
     ]
 
     static readonly deleteChatIdAndIdServices: ChatIdAndIdService[] = [
@@ -75,11 +99,11 @@ export default class TotalService {
         GreedBoxService,
         InventoryItemService,
         LevelService,
-        MarketSlotService,
         MessagesService,
         RouletteService,
-        RuleService,
         SelectedGunService,
+        SelectedSkillsService,
+        UserCardService,
         UserService,
         WorkService
     ]
@@ -139,7 +163,9 @@ export default class TotalService {
                     return service.deleteMany({ chatId })
                 }
             ),
-            InventoryItemService.wipe(chatId)
+            InventoryItemService.wipe(chatId),
+            DuelistService.wipeShields(chatId),
+            DuelService.delete(chatId),
         ])
 
     }

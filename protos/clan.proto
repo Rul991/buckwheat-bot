@@ -1,0 +1,57 @@
+syntax = "proto3";
+import "scroller.proto";
+
+enum ClanMemberStatus {
+    Candidate = 0;
+    Regular = 1;
+    Trusted = 2;
+    Owner = 3;
+}
+
+message ClansScrollerButtonData {
+    ScrollerData data = 1;
+    optional uint64 owner = 2; // if exist, show only owner's clans, else every clans in chat
+}
+
+message ClanShowButtonData {
+    uint64 id = 1; // user's id
+    uint32 clanId = 2; // clan's id
+    uint32 page = 3; // back page index
+}
+
+message ClanOwnButtonData {
+    uint64 id = 1; // user's id
+}
+
+message ClanMemberScrollerButtonData {
+    ScrollerData data = 1;
+    uint32 clanId = 2; // clan's id
+    bool isCandidates = 3; // candidates or other clan members
+}
+
+message ClanMemberShowButtonData {
+    uint64 id = 1; // user's id
+    uint64 memberId = 2; // clan member's id
+    uint32 clanId = 3; // clan's id
+    uint32 page = 4; // back page index
+}
+
+message ClanMemberChangeStatusButtonData {
+    uint64 id = 1; // user's id
+    uint64 memberId = 2; // clan member's id
+    uint32 clanId = 3; // clan's id
+    ClanMemberStatus status = 4; // clan member's status
+}
+
+message ClanMemberKickButtonData {
+    uint64 id = 1; // user's id
+    uint64 memberId = 2; // clan member's id
+    uint32 clanId = 3; // clan's id
+}
+
+message ClanBalanceShowButtonData {
+    uint64 id = 1; // user's id
+    uint32 clanId = 2; // clan's id
+}
+
+message 

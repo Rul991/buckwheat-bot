@@ -1,0 +1,16 @@
+include /utils/mixins.pug
+
+-
+    const powerLevels = [
+        'I',
+        'II',
+        'III',
+        'IV',
+        'V',
+        'VI',
+        'VII',
+        'VIII',
+        'IX',
+        'X',
+    ]
+    const getPowerTitle = (power) => powerLevels[power - 1] || `${formatNumber(power)}x`

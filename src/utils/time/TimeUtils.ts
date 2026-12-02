@@ -13,6 +13,7 @@ type TimeValues = {
 type FormatTimeOptions = {
     isClamp?: boolean
     showHHMMSS?: boolean
+    maxParts?: number
 }
 
 export default class TimeUtils {
@@ -85,10 +86,15 @@ export default class TimeUtils {
         return result
     }
 
-    static formatMillisecondsToTime(ctx: BotContext, ms: number, options: FormatTimeOptions = {}): string {
+    static formatMillisecondsToTime(
+        ctx: BotContext,
+        ms: number,
+        options: FormatTimeOptions = {}
+    ): string {
         const {
             isClamp = false,
-            showHHMMSS = true
+            showHHMMSS = true,
+            maxParts: partsCount = 2
         } = options
 
         if (ms <= this.defaultTime) {
@@ -99,28 +105,34 @@ export default class TimeUtils {
             return this.toHHMMSS(ctx, ms)
         }
 
-        let type = ''
-        let value = 0
+        let mainIndex = -1
+        for (let i = this._timeValues.length - 1; i >= 0; i--) {
+            if (ms >= this._timeValues[i]!.milliseconds) {
+                mainIndex = i
+                break
+            }
+        }
+        if (mainIndex === -1) mainIndex = 0
 
-        for (const timeValue of this._timeValues) {
-            if (ms >= timeValue.milliseconds) {
-                type = timeValue.type
-                value = MathUtils.floor(ms / timeValue.milliseconds, 2)
+        const maxParts = Math.max(1, partsCount)
+        const parts: Array<{ value: number; type: string }> = []
+        let remaining = ms
+
+        for (let i = mainIndex; i >= 0 && parts.length < maxParts; i--) {
+            const timeValue = this._timeValues[i]!
+            const value = Math.floor(remaining / timeValue.milliseconds)
+
+            if (value > 0 || parts.length === 0) {
+                parts.push({ value, type: timeValue.type })
+                remaining -= value * timeValue.milliseconds
             }
         }
 
-        return ctx.t(
-            'time/date',
-            {
-                raw: ms,
-                value,
-                type,
-                max: {
-                    need: isClamp,
-                    value: this.maxTime
-                }
-            }
-        )
+        return ctx.t('time/date', {
+            raw: ms,
+            max: { need: isClamp, value: this.maxTime },
+            parts
+        })
     }
 
     static toHHMMSS(ctx: BotContext, ms: number): string {

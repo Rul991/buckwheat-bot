@@ -7,11 +7,10 @@ import ConditionalCommand from "../../base/ConditionalCommand"
 export default class RoleplayConditionalCommand extends ConditionalCommand {
     override async condition(options: ConditionalCommandOptions): Promise<boolean> {
         const {
-            commandStrings,
             chatId,
             ctx
         } = options
-        const [_, command] = commandStrings
+        const [_, command] = ctx.vars.commandStrings!
         if(!command) return false
 
         const roleplay = await RoleplayService.getByName(
@@ -25,12 +24,12 @@ export default class RoleplayConditionalCommand extends ConditionalCommand {
 
     override async execute(options: ConditionalCommandOptions): Promise<boolean | void> {
         const {
-            commandStrings: [_, _command, other],
             ctx,
             id,
             chatId
         } = options
 
+        const [_, _command, other] = ctx.vars.commandStrings!
         const user = await ctx.vars.user.get()
         const roleplay = ctx.vars.roleplay!
 

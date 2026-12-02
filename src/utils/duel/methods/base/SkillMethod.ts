@@ -2,24 +2,35 @@ import { join } from "path/posix"
 import type { MethodExecuteOptions, MethodGetDataOptions, MethodGetSuccessTextOptions, MethodPreCheckOptions } from "../../../../types/skill-methods"
 import { SkillAttack } from "../../../../protos/duels_pb"
 import type { GrullyI18nVars } from "@grully/i18n"
+import type BaseSkillMethodStrategy from "../../strategies/base/BaseSkillMethodStrategy"
 
 export default abstract class SkillMethod {
     protected abstract _key: string
-    protected abstract _getData(options: MethodGetDataOptions): Promise<number>
     protected abstract _precheck(options: MethodPreCheckOptions): Promise<boolean>
     protected abstract _execute(options: MethodExecuteOptions): Promise<void>
 
+    protected _strategy: BaseSkillMethodStrategy
     protected _attackCoef = {
         fail: 0.5,
         normal: 1,
         crit: 1.5
     }
 
+    protected async _getData(options: MethodGetDataOptions): Promise<number> {
+        return await this._strategy.getData(options)
+    }
+
+    constructor(strategy: BaseSkillMethodStrategy) {
+        this._strategy = strategy
+    }
+
     async getData(options: Omit<MethodGetDataOptions, 'boost'>): Promise<number> {
-        return await this._getData({
-            ...options,
-            boost: this.getBoost(options.attack)
-        })
+        return Math.round(
+            await this._getData({
+                ...options,
+                boost: this.getBoost(options.attack)
+            })
+        )
     }
 
     async precheck(options: MethodPreCheckOptions): Promise<boolean> {
@@ -43,16 +54,14 @@ export default abstract class SkillMethod {
 
     getSuccessTextVars(options: MethodGetSuccessTextOptions): GrullyI18nVars {
         const {
-            data,
             showType,
-            boost = 1
         } = options
 
         return {
-            data,
+            data: this._strategy.getDataText(options),
             method: this,
             showType,
-            boost
+            additional: this._strategy.getAdditionalText(options)
         }
     }
 
@@ -62,13 +71,13 @@ export default abstract class SkillMethod {
         } = options
 
         return ctx.t(
-            join('skill-methods', 'success', this._key),
+            join('skill-methods/success', this._key),
             this.getSuccessTextVars(options)
         )
     }
 
     getFailText() {
-        return join('skill-methods', 'fail', this._key)
+        return join('skill-methods/fail', this._key)
     }
 
     get key(): string {

@@ -57,7 +57,17 @@ class NoteScrollerButton extends ScrollerButton<T, NoteScrollerButtonData> {
         } = data
 
         return (await NoteService.getAllByFolder(folderId))
-            .sort((a, b) => a.text.localeCompare(b.text))
+            .map(v => {
+                return {
+                    ...v,
+                    text: StringUtils.stripTags(v.text)
+                }
+            })
+            .sort((a, b) => {
+                const aText = a.text
+                const bText = b.text
+                return aText.localeCompare(bText)
+            })
     }
 
     protected override async _getKeyboard(options: ScrollerButtonEditMessageOptions<T, NoteScrollerButtonData>): Promise<InlineKeyboard> {
@@ -93,7 +103,7 @@ class NoteScrollerButton extends ScrollerButton<T, NoteScrollerButtonData> {
                             page
                         },
                         vars: {
-                            text: StringUtils.stripTags(note.text),
+                            text: note.text,
                             emojies,
                             index: this._getStartIndex(page) + i++
                         }

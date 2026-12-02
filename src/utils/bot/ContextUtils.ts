@@ -1,18 +1,12 @@
-import type { ChatFullInfo, ChatMember, StickerSet } from "grammy/types"
+import type { ChatFullInfo, StickerSet } from "grammy/types"
 import type { BotContext } from "../../types/bot"
 import ExceptionUtils from "../exceptions/ExceptionUtils"
 import type { Reactions } from "../../types/types"
 import Logger from "../logs/Logger"
-import { CHAT_LINK_EXPIRE_DATE, CHAT_MEMBER_CACHE_TIME } from "../../consts/time"
-import TtlCache from "../cache/TtlCache"
+import { CHAT_LINK_EXPIRE_DATE } from "../../consts/time"
 import type { AnswerPreCheckoutQueryOptions } from "../../types/options"
 import TimeUtils from "../time/TimeUtils"
 import type { GrullyI18nVars } from "@grully/i18n"
-
-type GetChatMemberOptions = {
-    id?: number
-    chatId?: number
-}
 
 type CreateInviteLinkOptions = {
     key?: string
@@ -20,60 +14,6 @@ type CreateInviteLinkOptions = {
 }
 
 export default class ContextUtils {
-    private static _chatMembersCache: TtlCache<string, ChatMember> = new TtlCache({
-        ttl: CHAT_MEMBER_CACHE_TIME
-    })
-
-    private static _getChatMemberFromCache(key: string): ChatMember | undefined {
-        return this._chatMembersCache.get(key)
-    }
-
-    static async getChatMember(ctx: BotContext, options: GetChatMemberOptions = {}): Promise<ChatMember | undefined> {
-        return await ExceptionUtils.handleAsync(
-            async () => {
-                const chatId = options.chatId || ctx.chatId
-                const userId = options.id || ctx.from?.id
-                if (!userId) throw new Error('no userId in ContextUtils.getChatMember')
-
-                const key = `${chatId}:${userId}`
-                const cachedChatMember = this._getChatMemberFromCache(key)
-                if (cachedChatMember) {
-                    return cachedChatMember
-                }
-
-                return await this._chatMembersCache.getOrSet(
-                    key,
-                    async () => {
-                        if (!options.chatId) {
-                            return await ctx.getChatMember(userId)
-                        }
-                        return await ctx.api.getChatMember(options.chatId, userId)
-                    }
-                )
-            }
-        )
-    }
-
-    static hasStatusByChatMember(chatMember: ChatMember | undefined, statuses: ChatMember['status'][]): boolean | undefined {
-        if (!chatMember) return undefined
-        if (!statuses.length) return true
-
-        for (const status of statuses) {
-            if (status == chatMember.status) {
-                return true
-            }
-        }
-
-        return false
-    }
-
-    static async hasStatus(ctx: BotContext, statuses: ChatMember['status'][], options?: GetChatMemberOptions): Promise<boolean | undefined> {
-        if (!statuses.length) return true
-
-        const chatMember = await this.getChatMember(ctx, options)
-        return this.hasStatusByChatMember(chatMember, statuses)
-    }
-
     static async react(ctx: BotContext, reaction: Reactions, messageId?: number): Promise<boolean> {
         return await ExceptionUtils.handleAsync(
             async () => {

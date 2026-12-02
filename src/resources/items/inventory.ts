@@ -668,9 +668,6 @@ export const banItem = new Item({
                 }
             )
         }
-    },
-    maxCount: {
-        use: 1
     }
 })
 

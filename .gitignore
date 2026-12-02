@@ -8,3 +8,4 @@ node_modules
 /src/app/migrate-db.ts
 /*.txt
 work-notes/
+*.zip

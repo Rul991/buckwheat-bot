@@ -1,11 +1,12 @@
-import type { MyBot } from "../../../types/bot"
+import type { AllowedUpdate, MyBot } from "../../../types/bot"
 import type NewChatMemberAction from "../../actions/base/NewChatMemberAction"
 import BaseHandler from "../base/BaseHandler"
 
 export default class NewChatMemberHandler extends BaseHandler<NewChatMemberAction> {
+    protected override _allowedUpdates: AllowedUpdate = 'message'
     override async setup(bot: MyBot): Promise<void> {
         bot.on(
-            ':new_chat_members',
+            'msg:new_chat_members',
             async (ctx, next) => {
                 const id = ctx.vars.id
                 const chatId = ctx.vars.chatId

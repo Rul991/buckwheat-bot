@@ -1,16 +1,8 @@
-import type { MethodGetDataOptions } from "../../../../types/skill-methods"
+import SimpleSkillMethodStrategy from "../../strategies/number/SimpleSkillMethodStrategy"
 import BaseDamageMethod from "./BaseDamageMethod"
 
 export default class SimpleDamageMethod extends BaseDamageMethod {
-    protected override _key: string = 'damage/simple'
-    damage: number
-
-    protected override async _getRawData(_options: MethodGetDataOptions): Promise<number> {
-        return this.damage
-    }
-
     constructor(damage: number) {
-        super()
-        this.damage = damage
+        super(new SimpleSkillMethodStrategy(damage))
     }
 }

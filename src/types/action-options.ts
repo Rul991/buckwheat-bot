@@ -1,8 +1,8 @@
 import type { BotContext } from "./bot"
-import type { CallbackQueryContext, DiceContext, MessageContext, MessagePhotoContext, MessageTextContext, NewChatMemberContext, PreCheckoutQueryContext, SuccessfulPaymentMessageContext } from "./contexts"
+import type { CallbackQueryContext, ChatJoinRequestContext, ChatMemberContext, DiceContext, MessageContext, MessagePhotoContext, MessageTextContext, NewChatMemberContext, PreCheckoutQueryContext, SuccessfulPaymentMessageContext } from "./contexts"
 import type { MaybeString } from "./types"
 import type { CommandStrings } from "./command"
-import type { PhotoSize, PreCheckoutQuery, SuccessfulPayment, User } from "grammy/types"
+import type { ChatMember, PhotoSize, PreCheckoutQuery, SuccessfulPayment, User } from "grammy/types"
 import type { CommandType } from "../protos/commands_pb"
 
 export type BaseActionOptions = {
@@ -86,6 +86,20 @@ export type NewChatMemberActionOptions =
     & {
         ctx: NewChatMemberContext
         users: User[]
+    }
+
+export type ChatMemberActionOptions =
+    & BaseActionOptions
+    & {
+        oldChatMember: ChatMember
+        newChatMember: ChatMember
+        ctx: ChatMemberContext
+    }
+
+export type ChatJoinRequestActionOptions =
+    & BaseActionOptions
+    & {
+        ctx: ChatJoinRequestContext
     }
 
 export type ShowableActionsOptions = {

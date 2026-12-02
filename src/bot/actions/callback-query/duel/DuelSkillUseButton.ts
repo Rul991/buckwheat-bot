@@ -20,8 +20,10 @@ import LazyValue from "../../../../utils/cache/LazyValue"
 import DuelUtils from "../../../../utils/duel/duel/DuelUtils"
 import DuelService from "../../../../db/services/duel/DuelService"
 import DuelEffectService from "../../../../db/services/duel/DuelEffectService"
+import Logger from "../../../../utils/logs/Logger"
 
 class DuelSkillUseButton extends CallbackQueryAction<DuelSkillUseButtonData> {
+    private readonly _nonEffectPower = 1
     override schema: GenMessage<DuelSkillUseButtonData> = DuelSkillUseButtonDataSchema
     override defaultTextKey: string = 'duel/button/use'
     override minimumRank: number = RankUtils.min
@@ -72,17 +74,15 @@ class DuelSkillUseButton extends CallbackQueryAction<DuelSkillUseButtonData> {
         }
 
         const duel = await ctx.vars.duel.duel.require()
-        const currentStep = await ctx.vars.duel.currentStep.get()
+        const currentStep = await DuelStepService.getCurrent(chatId)
         if (!currentStep) {
             const duelist = id
-            ctx.vars.duel.currentStep.set(
-                await DuelStepService.create(
-                    new DuelStep({
-                        duelist,
-                        chatId,
-                        duel,
-                    })
-                )
+            await DuelStepService.create(
+                new DuelStep({
+                    duelist,
+                    chatId,
+                    duel,
+                })
             )
         }
 
@@ -109,7 +109,8 @@ class DuelSkillUseButton extends CallbackQueryAction<DuelSkillUseButtonData> {
             skill,
             ctx,
             caster,
-            target: enemy
+            target: enemy,
+            power: this._nonEffectPower
         })
 
         if (!executeResult.ok) {
@@ -124,7 +125,8 @@ class DuelSkillUseButton extends CallbackQueryAction<DuelSkillUseButtonData> {
             const {
                 skillId,
                 target: targetId,
-                caster: casterId
+                caster: casterId,
+                power
             } = effect
 
             const skill = SkillRegistry.get(skillId)
@@ -134,7 +136,8 @@ class DuelSkillUseButton extends CallbackQueryAction<DuelSkillUseButtonData> {
                 ctx,
                 target: targetId == caster.id ? caster : enemy,
                 caster: casterId == caster.id ? caster : enemy,
-                skill
+                skill,
+                power
             })
         }
         await DuelEffectService.step(chatId)
@@ -151,23 +154,25 @@ class DuelSkillUseButton extends CallbackQueryAction<DuelSkillUseButtonData> {
             return
         }
 
-        const nextStep = await ctx.vars.duel.currentStep.get()
+        const nextStep = await DuelStepService.getCurrent(chatId)
         const duelist = nextStep?.nextDuelist ?? DuelUtils.getEnemy(
             duel,
             await ctx.vars.duel.currentDuelist.get()
         )
-        ctx.vars.duel.currentStep.set(
-            await DuelStepService.create(
-                new DuelStep({
-                    duelist,
-                    chatId,
-                    duel,
-                })
-            )
+        await DuelStepService.create(
+            new DuelStep({
+                duelist,
+                chatId,
+                duel,
+            })
         )
         ctx.vars.duel.currentDuelist.update()
 
         const { datas, attack } = executeResult
+        Logger.debug(
+            'DuelSkillUseButton._execute | executeResult',
+            executeResult
+        )
         const {
             key,
             options: messageOptions

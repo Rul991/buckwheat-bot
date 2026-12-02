@@ -1,0 +1,11 @@
+include /utils/functions.pug
+
+- const coefPercents = formatNumber(strategy.coef * 100)
+- const emoji = strategy.charsKey == 'hp' ? EMOJIES.HP : EMOJIES.MANA
+- const targetTypeName = strategy.targetType == 'target' ? 'цели' : 'закл-ля'
+- const precentsText = `${coefPercents}% от макс. ${emoji} ${targetTypeName}`
+
+if showType == 'info'
+    | #{precentsText}
+else
+    | #{formatNumber(data)} (#{precentsText})

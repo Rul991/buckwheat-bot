@@ -17,6 +17,7 @@ class RoleplayScrollerButton extends ScrollerButton<Roleplay, RoleplayScrollerBu
     override settingId: number = 61
     override name: string = 'rplist'
     protected override _stopIfNoObjects: boolean = false
+    protected override _objectsPerPage: number = 8
 
     protected override async _getKeyboard(options: ScrollerButtonEditMessageOptions<Roleplay, RoleplayScrollerButtonData>): Promise<InlineKeyboard> {
         const {

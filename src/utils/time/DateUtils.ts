@@ -18,6 +18,8 @@ export default class DateUtils {
                 date.setFullYear(
                     date.getFullYear() + 1
                 )
+                date.setMonth(0)
+                date.setDate(0)
             }
         )
     }
@@ -28,6 +30,7 @@ export default class DateUtils {
                 date.setMonth(
                     date.getMonth() + 1
                 )
+                date.setDate(0)
             }
         )
     }

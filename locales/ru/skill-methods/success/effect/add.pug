@@ -1,0 +1,10 @@
+include /utils/effect.pug
+
+-
+    const powerLevel = getPowerTitle(method.power)
+
+| #{EMOJIES.EFFECT} Выдает эффект 
+u #{skill} #{powerLevel}
+|  на 
+code #{data}
+|  ходов

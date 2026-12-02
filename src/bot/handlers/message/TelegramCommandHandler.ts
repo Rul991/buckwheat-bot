@@ -1,5 +1,5 @@
 import type { BotCommand, LanguageCode } from "grammy/types"
-import type { MyBot } from "../../../types/bot"
+import type { AllowedUpdate, MyBot } from "../../../types/bot"
 import MessageUtils from "../../../utils/bot/MessageUtils"
 import type TelegramCommand from "../../actions/base/TelegramCommand"
 import BaseHandler from "../base/BaseHandler"
@@ -7,6 +7,7 @@ import { IS_PROD } from "../../../consts/env"
 import Logger from "../../../utils/logs/Logger"
 
 export default class TelegramCommandHandler extends BaseHandler<TelegramCommand> {
+    protected override _allowedUpdates: AllowedUpdate = 'message'
     override async setup(bot: MyBot): Promise<void> {
         if (IS_PROD) {
             let isUsedFirstLikeDefault = false

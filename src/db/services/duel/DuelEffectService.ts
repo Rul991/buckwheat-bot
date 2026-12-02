@@ -6,6 +6,7 @@ import BaseService from "../base/BaseService"
 type DuelistEffect = {
     steps: number
     skill: Skill
+    power: number
 }
 
 type AddOptions = {
@@ -14,6 +15,7 @@ type AddOptions = {
     target: number
     steps: number
     skill: Skill
+    power: number
 }
 type HasOptions =
     & Omit<AddOptions, 'steps'>
@@ -25,7 +27,7 @@ class DuelEffectService extends BaseService<typeof DuelEffect> {
 
     async getDuelistsEffects(chatId: number): Promise<Map<number, DuelistEffect[]>> {
         const result = new Map<number, DuelistEffect[]>()
-        const effects = await this._repo.find({ chatId })
+        const effects = await this._repo.find({ chatId, steps: { $gt: 0 } })
 
         for (const effect of effects) {
             const skill = SkillRegistry.get(effect.skillId)
@@ -38,7 +40,8 @@ class DuelEffectService extends BaseService<typeof DuelEffect> {
 
             arr.push({
                 skill,
-                steps: effect.steps
+                steps: effect.steps,
+                power: effect.power
             })
         }
 
@@ -107,7 +110,8 @@ class DuelEffectService extends BaseService<typeof DuelEffect> {
             target,
             caster,
             skill,
-            steps
+            steps,
+            power
         } = options
 
         const result = await this._repo.updateOne(
@@ -115,7 +119,8 @@ class DuelEffectService extends BaseService<typeof DuelEffect> {
                 chatId,
                 caster,
                 target,
-                skillId: skill.id
+                skillId: skill.id,
+                power
             },
             {
                 $inc: {
@@ -136,6 +141,7 @@ class DuelEffectService extends BaseService<typeof DuelEffect> {
             target,
             caster,
             skill,
+            power
         } = options
 
         const result = await this._repo.findOne(
@@ -143,7 +149,8 @@ class DuelEffectService extends BaseService<typeof DuelEffect> {
                 chatId,
                 caster,
                 target,
-                skillId: skill.id
+                skillId: skill.id,
+                power
             }
         )
 

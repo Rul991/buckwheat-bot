@@ -1,4 +1,4 @@
-include /utils/mixins.pug
+include /utils/effect.pug
 
 for duelistEffect in duelistEffects
     - const {user, effects} = duelistEffect
@@ -9,7 +9,7 @@ for duelistEffect in duelistEffects
         | :
     for effect in effects
         - const length = effect.title.length
-        +plain_code_param(`${EMOJIES.MINUS} ${effect.title}`, `${''.padEnd(maxLength - length - 1, ' ')}${formatNumber(effect.steps)}${EMOJIES.STEP}`)
+        +plain_code_param(`${EMOJIES.MINUS} ${effect.title} ${getPowerTitle(effect.power || 1)}`, `${''.padEnd(maxLength - length - 1, ' ')}${formatNumber(effect.steps)}${EMOJIES.STEP}`)
         |
     |
     |

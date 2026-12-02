@@ -1,4 +1,4 @@
-import type { MyBot } from "../../../types/bot"
+import type { AllowedUpdate, MyBot } from "../../../types/bot"
 import AlertUtils from "../../../utils/bot/AlertUtils"
 import PayloadConverter from "../../../utils/payload/PayloadConverter"
 import Logger from "../../../utils/logs/Logger"
@@ -6,6 +6,7 @@ import type CallbackQueryAction from "../../actions/base/CallbackQueryAction"
 import RankedHandler from "../base/RankedHandler"
 
 export default class CallbackQueryHandler extends RankedHandler<CallbackQueryAction<any>> {
+    protected override _allowedUpdates: AllowedUpdate = 'callback_query'
     override add(...actions: CallbackQueryAction<any>[]): this {
         return super.add(...actions)
     }

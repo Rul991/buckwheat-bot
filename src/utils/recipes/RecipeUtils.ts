@@ -58,6 +58,14 @@ export default class RecipeUtils {
                 currentCount: inventory.find(v => v.itemId == material.item.id)?.count ?? 0
             }
         })
+        const maxCount = Math.min(
+            ...materials.map((v, i) => {
+                const material = recipe.materials[i]!
+                return Math.floor(
+                    v.currentCount / material.count
+                )
+            })
+        )
 
         return {
             key: 'craft/message/show',
@@ -81,6 +89,7 @@ export default class RecipeUtils {
                         page,
                         count,
                         level,
+                        maxCount
                     }
                 )
             }

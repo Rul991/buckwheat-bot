@@ -1,12 +1,22 @@
 syntax = "proto3";
 import "scroller.proto";
 
+enum BusinessTypeCode {
+    Casino = 0;
+    Bank = 1;
+}
+
 message BusinessScrollerButtonData {
+    ScrollerData data = 1;
+}
+
+message BusinessOwnScrollerButtonData {
     ScrollerData data = 1;
 }
 
 message BusinessOwnButtonData {
     uint64 id = 1; // user's id
+    BusinessTypeCode type = 2; // business' type
 }
 
 message BusinessShowButtonData {

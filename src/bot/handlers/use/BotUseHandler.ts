@@ -1,8 +1,9 @@
-import type { MyBot } from "../../../types/bot"
+import type { AllowedUpdate, MyBot } from "../../../types/bot"
 import type BotUseAction from "../../actions/base/UseAction"
 import BaseHandler from "../base/BaseHandler"
 
 export default class BotUseHandler extends BaseHandler<BotUseAction> {
+    protected override _allowedUpdates: AllowedUpdate[] = []
     override async setup(bot: MyBot): Promise<void> {
         bot.use(
             async (ctx, next) => {

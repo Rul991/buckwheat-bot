@@ -1,9 +1,0 @@
-include ./mixins.pug
-
-+message()
-    if showType == 'info'
-        | 100%
-    else
-        | #{formatNumber(data)}
-if showType == 'info'
-    | , если меньше #{percents(method.coef, 1)} #{EMOJIES.HP}

@@ -1,5 +1,5 @@
 import type { GrullyI18nFlavor } from "@grully/i18n"
-import type { Bot, Context } from "grammy"
+import type { Bot, Context, PollingOptions } from "grammy"
 import type User from "../db/entities/user/User"
 import type { ChatMember } from "grammy/types"
 import type Balance from "../db/entities/money/Balance"
@@ -12,7 +12,6 @@ import type ShortCommand from "../db/entities/short/ShortCommand"
 import type { CommandStrings } from "./command"
 import type { LazyCacheRecord } from "./types"
 import type Duel from "../db/entities/duel/Duel"
-import type DuelStep from "../db/entities/duel/DuelStep"
 
 export type BotContext<T = Record<string, any>> =
     & Context
@@ -28,7 +27,6 @@ export type BotContext<T = Record<string, any>> =
             shortCommand: ShortCommand | undefined
             duel: LazyCacheRecord<{
                 duel: Duel | undefined
-                currentStep: DuelStep | undefined
                 currentDuelist: number
             }>
         }
@@ -52,3 +50,5 @@ export type MyBot =
     & {
         i18n: Omit<GrullyI18nFlavor["i18n"], "languageCode">
     }
+
+export type AllowedUpdate = (PollingOptions['allowed_updates'] & {})[number]

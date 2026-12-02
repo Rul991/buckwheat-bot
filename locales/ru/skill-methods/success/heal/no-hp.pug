@@ -1,6 +1,0 @@
-include ./mixins.pug
-
-+message()
-    | #{method.coef >= 0 ? '+' : ''}#{showType == 'attack' ? formatNumber(data) : `${formatNumber(method.coef * 100)}%`}
-if showType != 'attack'
-    | , если #{EMOJIES.HP} &lt; 0

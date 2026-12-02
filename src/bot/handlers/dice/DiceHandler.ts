@@ -1,8 +1,9 @@
-import type { MyBot } from "../../../types/bot"
+import type { AllowedUpdate, MyBot } from "../../../types/bot"
 import type DiceAction from "../../actions/base/DiceAction"
 import ShowableBaseHandler from "../base/ShowableBaseHandler"
 
 export default class DiceHandler extends ShowableBaseHandler<DiceAction> {
+    protected override _allowedUpdates: AllowedUpdate = 'message'
     override async setup(bot: MyBot): Promise<void> {
         bot.on(
             'msg:dice',

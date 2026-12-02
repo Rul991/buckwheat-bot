@@ -7,7 +7,7 @@ import LostHealthDamageMethod from "../../../utils/duel/methods/damage/LostHealt
 import PercentDamageMethod from "../../../utils/duel/methods/damage/PercentDamageMethod"
 import RandomDamageMethod from "../../../utils/duel/methods/damage/RandomDamageMethod"
 import SimpleEffectAddMethod from "../../../utils/duel/methods/effect/add/SimpleEffectAddMethod"
-import DeleteEffectsMethod from "../../../utils/duel/methods/effect/other/DeleteEffectsMethod"
+import DeleteEffectsMethod from "../../../utils/duel/methods/effect/delete/DeleteEffectsMethod"
 import PercentHealMethod from "../../../utils/duel/methods/heal/PercentHealMethod"
 import PercentManaMethod from "../../../utils/duel/methods/mana/PercentManaMethod"
 import SimpleManaMethod from "../../../utils/duel/methods/mana/SimpleManaMethod"

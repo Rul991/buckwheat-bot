@@ -1,6 +1,7 @@
 import type { BuckwheatCommandOptions } from "../../../../../types/action-options"
 import type { BuckwheatCommandExecuteResult } from "../../../../../types/results"
 import RankUtils from "../../../../../utils/db/RankUtils"
+import StringUtils from "../../../../../utils/string/StringUtils"
 import BuckwheatCommand from "../../../base/BuckwheatCommand"
 
 type SimpleBuckwheatOptions =
@@ -34,9 +35,19 @@ export default class SimpleBuckwheatCommand extends BuckwheatCommand {
         this.minimumRank = RankUtils.min
     }
 
-    override async execute(_: BuckwheatCommandOptions): Promise<BuckwheatCommandExecuteResult> {
+    override async execute(options: BuckwheatCommandOptions): Promise<BuckwheatCommandExecuteResult> {
+        const {
+            other = ''
+        } = options
         return {
-            key: this.key
+            key: this.key,
+            options: {
+                vars: {
+                    aliases: [this.name, ...this.aliases],
+                    other,
+                    args: StringUtils.splitBySpace(other)
+                }
+            }
         }
     }
 }

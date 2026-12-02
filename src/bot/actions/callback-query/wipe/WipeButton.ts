@@ -10,7 +10,7 @@ import TotalService from "../../../../db/services/total/TotalService"
 class WipeButton extends CallbackQueryAction<WipeButtonData> {
     override schema: GenMessage<WipeButtonData> = WipeButtonDataSchema
     override defaultTextKey: string = 'wipe/button'
-    override minimumRank: number = RankUtils.min
+    override minimumRank: number = RankUtils.max
     override settingId: number = 140
     override name: string = 'wipe'
 

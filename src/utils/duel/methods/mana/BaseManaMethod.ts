@@ -3,15 +3,19 @@ import type { MethodGetDataOptions, MethodPreCheckOptions, MethodExecuteOptions 
 import SkillMethod from "../base/SkillMethod"
 
 export default abstract class BaseManaMethod extends SkillMethod {
-    protected abstract _getRawData(options: MethodGetDataOptions): Promise<number>
-
+    protected override _key: string = 'mana/base'
     protected override async _getData(options: MethodGetDataOptions): Promise<number> {
-        const mana = await this._getRawData(options)
         const {
-            boost
+            boost,
+            caster,
+            target
         } = options
+        const mana = await this._strategy.getData({
+            ...options,
+            boost: this._attackCoef.normal
+        })
 
-        if (mana < 0) {
+        if (mana < 0 && caster.id == target.id) {
             return Math.floor(mana)
         }
 

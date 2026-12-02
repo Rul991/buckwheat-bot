@@ -2,6 +2,7 @@ import type Duel from "../../../db/entities/duel/Duel"
 import { SkillAttack } from "../../../protos/duels_pb"
 import type { BotContext } from "../../../types/bot"
 import type { MethodParticipant } from "../../../types/skill-methods"
+import Logger from "../../logs/Logger"
 import RandomUtils from "../../math/RandomUtils"
 import type SkillMethod from "../methods/base/SkillMethod"
 import type Skill from "./Skill"
@@ -14,6 +15,7 @@ type GetDataOptions = {
     attack: SkillAttack
     duel: Duel
     chatId: number
+    power: number
 }
 
 type PrecheckOptions =
@@ -29,6 +31,7 @@ type ExecuteOptions =
         target: MethodParticipant
         caster: MethodParticipant
         ctx: BotContext
+        power: number
     }
 
 type ExecuteResult =
@@ -71,6 +74,7 @@ export default class SkillExecutor {
             ctx,
             chatId,
             duel,
+            power,
         } = options
 
         let i = 0
@@ -82,6 +86,7 @@ export default class SkillExecutor {
                 ctx,
                 data: datas[i++]!,
                 duel,
+                power,
             })
             if (!methodResult) {
                 return method.getFailText()
@@ -100,6 +105,7 @@ export default class SkillExecutor {
             attack,
             duel,
             chatId,
+            power,
         } = options
 
         return await Promise.all(
@@ -110,7 +116,8 @@ export default class SkillExecutor {
                     ctx,
                     duel,
                     target,
-                    caster
+                    caster,
+                    power,
                 })
             })
         )
@@ -122,8 +129,20 @@ export default class SkillExecutor {
             ctx,
             target,
             caster,
-            inUseSkillMethod = false
+            inUseSkillMethod = false,
+            power
         } = options
+
+        Logger.debug(
+            'SkillExecutor.execute | options',
+            {
+                skill,
+                target,
+                caster,
+                inUseSkillMethod,
+                power
+            }
+        )
 
         const {
             methods: {
@@ -141,6 +160,11 @@ export default class SkillExecutor {
                 attack: SkillAttack.Normal
             }
         }
+
+        Logger.debug(
+            'SkillExecutor.execute | skill',
+            skill
+        )
 
         const duel = await ctx.vars.duel.duel.get()
         if (!duel) {
@@ -160,8 +184,14 @@ export default class SkillExecutor {
             methods: casterMethods,
             target: caster,
             caster,
-            chatId
+            chatId,
+            power
         })
+
+        Logger.debug(
+            'SkillExecutor.execute | casterDatas',
+            casterDatas
+        )
 
         const casterPrecheckResult = await this.precheck({
             caster,
@@ -171,6 +201,7 @@ export default class SkillExecutor {
             datas: casterDatas,
             duel,
             methods: casterMethods,
+            power
         })
         if (casterPrecheckResult) {
             return {
@@ -179,6 +210,11 @@ export default class SkillExecutor {
             }
         }
 
+        Logger.debug(
+            'SkillExecutor.execute | casterPrecheckResult',
+            casterPrecheckResult
+        )
+
         const targetDatas = await this.getData({
             attack,
             ctx,
@@ -186,8 +222,14 @@ export default class SkillExecutor {
             methods: targetMethods,
             target,
             caster,
-            chatId
+            chatId,
+            power
         })
+        Logger.debug(
+            'SkillExecutor.execute | targetDatas',
+            targetDatas
+        )
+
         const targetPrecheckResult = await this.precheck({
             caster,
             target,
@@ -196,7 +238,13 @@ export default class SkillExecutor {
             datas: targetDatas,
             duel,
             methods: targetMethods,
+            power
         })
+
+        Logger.debug(
+            'SkillExecutor.execute | targetPrecheckResult',
+            targetPrecheckResult
+        )
 
         if (targetPrecheckResult) {
             return {
@@ -205,30 +253,39 @@ export default class SkillExecutor {
             }
         }
 
+        Logger.debug(
+            'SkillExecutor.execute | started executing',
+        )
+
+        const methodOptions = {
+            chatId,
+            caster,
+            ctx,
+            duel,
+            inUseSkillMethod,
+            power
+        }
+
         await Promise.all([
             ...casterMethods.map(async (method, i) => {
                 return await method.execute({
-                    chatId,
-                    caster,
+                    ...methodOptions,
                     target: caster,
-                    ctx,
-                    duel,
-                    data: targetDatas[i]!,
-                    inUseSkillMethod
+                    data: casterDatas[i]!,
                 })
             }),
             ...targetMethods.map(async (method, i) => {
                 return await method.execute({
-                    chatId,
-                    caster,
+                    ...methodOptions,
                     target,
-                    ctx,
-                    duel,
-                    data: targetDatas[i]!,
-                    inUseSkillMethod
+                    data: targetDatas[i]!
                 })
             })
         ])
+
+        Logger.debug(
+            'SkillExecutor.execute | ended executing',
+        )
 
         return {
             ok: true,

@@ -54,7 +54,7 @@ class BalanceService extends BaseService<typeof Balance> {
             money,
         } = options
 
-        return (await this._repo.model.findOneAndUpdate(
+        return (await this._repo.updateOne(
             { chatId, id },
             [
                 {
@@ -68,8 +68,8 @@ class BalanceService extends BaseService<typeof Balance> {
                     }
                 }
             ],
-            { upsert: true, lean: true, returnDocument: 'after', updatePipeline: true }
-        ).exec())!
+            { upsert: true }
+        ))!
     }
 
     async trySpend({ chatId, id, money }: ChangeOptions): Promise<Balance | undefined> {

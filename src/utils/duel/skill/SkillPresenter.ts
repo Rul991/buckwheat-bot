@@ -18,6 +18,7 @@ type GetSkillMethodsDataOptions = {
     methods: SkillMethod[]
     attack?: SkillAttack
     datas?: number[]
+    power: number
 }
 
 type GetSkillMethodsTextOptions =
@@ -66,7 +67,8 @@ export default class SkillPresenter {
         ctx,
         methods,
         attack = SkillAttack.Normal,
-        datas
+        datas,
+        power
     }: GetSkillMethodsDataOptions): Promise<number[]> {
         if (datas) {
             return datas
@@ -102,7 +104,8 @@ export default class SkillPresenter {
                 user: new LazyValue(() => UserService.get(chatId, target)),
                 duelist: new LazyValue(() => DuelistService.get(chatId, target)),
                 balance: new LazyValue(() => BalanceService.get(chatId, target))
-            }
+            },
+            power
         })
     }
 
@@ -141,13 +144,15 @@ export default class SkillPresenter {
                     ctx,
                     methods: skill.methods.caster,
                     type: showType,
-                    attack
+                    attack,
+                    power: 1
                 }),
                 targetMethods: await this._getSkillMethodsText({
                     ctx,
                     methods: skill.methods.target,
                     type: showType,
-                    attack
+                    attack,
+                    power: 1
                 }),
             }
         }
@@ -179,6 +184,7 @@ export default class SkillPresenter {
                         type,
                         attack,
                         datas: casterDatas,
+                        power: 1
                     }),
                     targetMethods: await this._getSkillMethodsText({
                         ctx,
@@ -186,6 +192,7 @@ export default class SkillPresenter {
                         type,
                         attack,
                         datas: targetDatas,
+                        power: 1
                     }),
                     attack,
                     next,

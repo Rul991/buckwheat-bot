@@ -1,0 +1,9 @@
+include /utils/mixins.pug
+
++heading(EMOJIES.APPROVE)
+    | Результат проверки пинга:
+
++plain_code_param(`Всего`, `${formatNumber(total)} ms`)
++plain_code_param(`Среднее`, `${formatNumber(avg)} ms`)
++plain_code_param(`Минимальное`, `${formatNumber(min)} ms`)
++plain_code_param(`Максиальное`, `${formatNumber(max)} ms`)

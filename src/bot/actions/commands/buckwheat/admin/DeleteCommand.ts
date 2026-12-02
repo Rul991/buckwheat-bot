@@ -1,5 +1,6 @@
 import type { AdminExecuteOptions } from "../../../../../types/options"
 import MessageUtils from "../../../../../utils/bot/MessageUtils"
+import RankUtils from "../../../../../utils/db/RankUtils"
 import AdminCommand from "./AdminCommand"
 
 export default class DeleteCommand extends AdminCommand {
@@ -10,6 +11,7 @@ export default class DeleteCommand extends AdminCommand {
     override name: string = 'удалить'
     override filename: string = 'delete'
     override settingId: number = 28
+    override minimumRank: number = RankUtils.moderator
     
     protected override async _execute(options: AdminExecuteOptions): Promise<boolean> {
         const {
