@@ -83,6 +83,15 @@ export const summonEmojiPlaceSetting = new Setting({
     }
 })
 
+export const sendMessageAboutKickToUserSetting = new Setting({
+    id: 7,
+    textKey: 'kick-message/user',
+    type: 'boolean',
+    properties: {},
+    default: true,
+    valueType: SettingValueTypes.User
+})
+
 export const userSettings = [
     grindSetting,
     pingEmojiSetting,
@@ -91,4 +100,5 @@ export const userSettings = [
     autolinkSetting,
     noteEmojiesSetting,
     summonEmojiPlaceSetting,
+    sendMessageAboutKickToUserSetting
 ]

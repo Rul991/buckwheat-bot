@@ -257,7 +257,7 @@ export const infinityCasinoItem = new Item({
     basePrice: 50_000,
     emoji: 'casino',
     drop: {
-        rarity: 12,
+        rarity: 6,
         lootBoxCount: 1
     }
 })
@@ -269,7 +269,7 @@ export const levelBoostItem = new Item({
     basePrice: 1000,
     emoji: 'level',
     drop: {
-        rarity: 6,
+        rarity: 4,
         lootBoxCount: [1, 3]
     }
 })
@@ -281,7 +281,7 @@ export const casinoBoostItem = new Item({
     basePrice: 5_000,
     emoji: 'casino',
     drop: {
-        rarity: 9,
+        rarity: 5,
         lootBoxCount: [1, 2]
     }
 })
@@ -811,10 +811,10 @@ export const lootboxItem = new Item({
         use: async (options) => LootBoxUtils.use(options)
     },
     maxCount: {
-        use: 50
+        use: 100000
     },
     drop: {
-        rarity: 5,
+        rarity: 6,
         lootBoxCount: [2, 3]
     }
 })

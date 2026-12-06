@@ -10,15 +10,21 @@ import InventoryItemService from "../../../../db/services/items/InventoryItemSer
 import { InlineKeyboard } from "grammy"
 import InventoryShowButton from "./InventoryShowButton"
 import ItemUtils from "../../../../utils/items/ItemUtils"
+import type { GrullyI18nVars } from "@grully/i18n"
 
-class InventoryScrollerButton extends ScrollerButton<InventoryItem, InventoryScrollerButtonData> {
+type T = InventoryItem & {
+    vars: GrullyI18nVars
+    item: undefined
+}
+
+class InventoryScrollerButton extends ScrollerButton<T, InventoryScrollerButtonData> {
     override schema: GenMessage<InventoryScrollerButtonData> = InventoryScrollerButtonDataSchema
     override minimumRank: number = RankUtils.min
     override settingId: number = 69
     override name: string = 'invscr'
     protected override _objectsPerPage: number = 7
 
-    protected override async _getKeyboard(options: ScrollerButtonEditMessageOptions<InventoryItem, InventoryScrollerButtonData>): Promise<InlineKeyboard> {
+    protected override async _getKeyboard(options: ScrollerButtonEditMessageOptions<T, InventoryScrollerButtonData>): Promise<InlineKeyboard> {
         const {
             slicedObjects,
             page,
@@ -30,19 +36,16 @@ class InventoryScrollerButton extends ScrollerButton<InventoryItem, InventoryScr
         const bigId = BigInt(userId)
 
         for (const inventoryItem of slicedObjects) {
-            const item = ItemUtils.get(inventoryItem.itemId)
-            if(!item) continue
-
             keyboard
                 .add(InventoryShowButton.button({
                     ctx,
                     data: {
                         id: bigId,
-                        itemId: item.id,
+                        itemId: inventoryItem.itemId,
                         page
                     },
                     vars: {
-                        item: item.getVars(ctx),
+                        item: inventoryItem.vars,
                         count: inventoryItem.count
                     },
                     key: 'items/system/full-title'
@@ -53,16 +56,39 @@ class InventoryScrollerButton extends ScrollerButton<InventoryItem, InventoryScr
         return keyboard
     }
 
-    protected override async _getRawObjects(options: CallbackQueryActionOptions<InventoryScrollerButtonData>): Promise<InventoryItem[]> {
+    protected override async _getRawObjects(options: CallbackQueryActionOptions<InventoryScrollerButtonData>): Promise<T[]> {
         const {
             chatId,
-            id
+            id,
+            ctx
         } = options
 
-        return await InventoryItemService.getInventory(chatId, id)
+        const inventory = await InventoryItemService.getInventory(chatId, id)
+        return inventory
+            .map(v => {
+                const item = ItemUtils.get(v.itemId)
+                if(!item) return
+
+                return {
+                    ...v,
+                    item,
+                    vars: item.getVars(ctx)
+                }
+            })
+            .filter(v => v !== undefined)
+            .sort((a, b) => {
+                return (b.item.rarity - a.item.rarity) ||
+                    (b.vars.title.localeCompare(a.vars.title))
+            })
+            .map(v => {
+                return {
+                    ...v,
+                    item: undefined
+                }
+            })
     }
 
-    protected override async _editMessage(options: ScrollerButtonEditMessageOptions<InventoryItem, InventoryScrollerButtonData>): Promise<ScrollerButtonEditMessageResult> {
+    protected override async _editMessage(options: ScrollerButtonEditMessageOptions<T, InventoryScrollerButtonData>): Promise<ScrollerButtonEditMessageResult> {
         const { } = options
         return {
             key: 'inventory/start'

@@ -2,6 +2,10 @@ include /utils/mixins.pug
 
 | #{EMOJIES.CURRENCY} Игрок 
 +link(user)
-|  - легенда, ведь за донат в #{formatNumber(stars)}#{EMOJIES.CURRENCY} он получает от мира Энвелла #{formatNumber(money)}#{EMOJIES.MONEY}!!!
+|  - легенда, ведь за донат в #{formatNumber(stars)}#{EMOJIES.CURRENCY} он получает от мира Энвелла 
+u
+    +item(item)
+    |  x#{formatNumber(count)}
+| !!!
 |
 b СПАСИБО, ЧТО ТЫ ЕСТЬ!

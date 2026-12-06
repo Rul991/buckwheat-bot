@@ -40,8 +40,6 @@ export default class RankCommand extends BuckwheatCommand {
         }
 
         const newRank = StringUtils.getNumberFromString(other, RankUtils.min)
-        const needRank = newRank + 1
-
         if (!RankUtils.isClamp(newRank)) {
             return {
                 key: 'rank/out-bounds',
@@ -57,8 +55,12 @@ export default class RankCommand extends BuckwheatCommand {
         const replyRank = isOwner || isSelf ?
             userRank :
             await UserRankService.get(chatId, replyId) ?? RankUtils.min
+        const needRank = Math.max(
+            newRank,
+            replyRank
+        ) + 1
 
-        if (!(isOwner || (RankUtils.has(userRank, replyRank + 1) && RankUtils.has(userRank, needRank)))) {
+        if (!(isOwner || RankUtils.has(userRank, needRank))) {
             return {
                 key: 'rank/low-rank',
                 options: {

@@ -1,4 +1,5 @@
 import { MAX_STARS, MIN_STARS } from "../../../../../consts/number"
+import { lootboxItem } from "../../../../../resources/items/inventory"
 import type { BuckwheatCommandOptions } from "../../../../../types/action-options"
 import type { BuckwheatCommandExecuteResult } from "../../../../../types/results"
 import RankUtils from "../../../../../utils/db/RankUtils"
@@ -22,16 +23,17 @@ export default class DonateCommand extends BuckwheatCommand {
         const {
             chatId,
             ctx,
-            other = ''
+            other = '10'
         } = options
 
         const rawPrice = StringUtils.getNumberFromString(
             other,
+            10
         )
         const price = MathUtils.floor(
             MathUtils.clamp(rawPrice, MIN_STARS, MAX_STARS)
         )
-        const money = PaymentUtils.getMoneyByStars(price)
+        const count = PaymentUtils.getLootboxesByStars(price)
 
         await DonatePaymentAction.invoice(
             ctx,
@@ -41,7 +43,8 @@ export default class DonateCommand extends BuckwheatCommand {
                     chatId: BigInt(chatId)
                 },
                 vars: {
-                    money
+                    count,
+                    item: lootboxItem.getVars(ctx)
                 }
             }
         )

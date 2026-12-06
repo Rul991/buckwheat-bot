@@ -246,6 +246,7 @@ import NewChatTitleMessageAction from "../bot/actions/message/NewChatTitleMessag
 import MigrateFromChatIdMessageAction from "../bot/actions/message/MigrateFromChatIdMessageAction"
 import ChatJoinRequestHandler from "../bot/handlers/chat-join-request/ChatJoinRequestHandler"
 import HandleChatJoinRequestAction from "../bot/actions/chat-join-request/HandleChatJoinRequestAction"
+import LeftChatMemberAction from "../bot/actions/chat-member/LeftChatMemberAction"
 
 export const runBot = async () => {
     const bot = new TelegramBot()
@@ -299,6 +300,7 @@ export const runBot = async () => {
         new ChatMemberHandler()
             .add(
                 new UpdateCacheChatMemberAction(),
+                new LeftChatMemberAction(),
             ),
 
         new ChatJoinRequestHandler()

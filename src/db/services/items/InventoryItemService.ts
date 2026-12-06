@@ -27,6 +27,23 @@ type AddOptions<T = any> =
         count?: number
     }
 
+type ItemCountObject = {
+    item: Item
+    count: number
+}
+
+type AddManyOptions = {
+    chatId: number
+    id: number
+    items: ItemCountObject[]
+}
+
+type GetRemainingCountsOptions = {
+    chatId: number
+    id: number
+    items: Item[]
+}
+
 type UseOptions<T = any> =
     & AddOptions<T>
     & {
@@ -79,6 +96,7 @@ type GetRandomItemOptions = {
     chatId: number
     id: number
     type: RandomItemType
+    checkRemainingCount?: boolean
 }
 
 class InventoryItemService extends BaseService<typeof InventoryItem> {
@@ -132,6 +150,32 @@ class InventoryItemService extends BaseService<typeof InventoryItem> {
                 returnDocument: 'after'
             }
         ).exec() ?? undefined
+    }
+
+    async addMany({
+        chatId,
+        id,
+        items
+    }: AddManyOptions) {
+        return (await this._repo.model.bulkWrite(
+            items.map(({ item, count }) => {
+                return {
+                    updateOne: {
+                        filter: {
+                            chatId,
+                            id,
+                            itemId: item.id
+                        },
+                        update: {
+                            $inc: {
+                                count
+                            }
+                        },
+                        upsert: true,
+                    },
+                }
+            })
+        )).isOk()
     }
 
     async getInventory(
@@ -336,6 +380,10 @@ class InventoryItemService extends BaseService<typeof InventoryItem> {
             chat: chatMaxCount
         } = item.maxCount
 
+        if (chatMaxCount == userMaxCount && chatMaxCount == Infinity) {
+            return Infinity
+        }
+
         const chatCount = await this.getCountByChat(chatId, item)
         const userCount = await this.getCountByUser(options)
 
@@ -345,16 +393,70 @@ class InventoryItemService extends BaseService<typeof InventoryItem> {
         )
     }
 
-    async dev({
-        chatId,
-        id,
-        item
-    }: GetOptions): Promise<InventoryItem[]> {
-        return await this._repo.find({
+    async getRemainingCounts(options: GetRemainingCountsOptions): Promise<Map<number, number>> {
+        const result = new Map<number, number>()
+        const {
             chatId,
             id,
-            itemId: item.id
-        })
+            items
+        } = options
+        const newItems: Item[] = []
+
+        for (const item of items) {
+            const itemId = item.id
+            const chatMaxCount = item.maxCount.chat
+            const userMaxCount = item.maxCount.user
+
+            if (chatMaxCount == userMaxCount && chatMaxCount == Infinity) {
+                result.set(
+                    itemId,
+                    Infinity
+                )
+                continue
+            }
+            
+            newItems.push(item)
+        }
+
+        if(!newItems.length) {
+            return result
+        }
+
+        const inventories = await this.getItemsByChatId(chatId, newItems)
+
+        for (const item of items) {
+            const itemId = item.id
+            const chatMaxCount = item.maxCount.chat
+            const userMaxCount = item.maxCount.user
+
+            let userCount = 0
+            let chatCount = 0
+
+            for (const inventory of inventories.values()) {
+                for (const inventoryItem of inventory) {
+                    if(inventoryItem.itemId !== itemId) continue
+                    const {
+                        id: userId,
+                        count
+                    } = inventoryItem
+
+                    if (id == userId) {
+                        userCount += count
+                    }
+                    chatCount += count
+                }
+            }
+
+            result.set(
+                itemId,
+                Math.min(
+                    chatMaxCount - chatCount,
+                    userMaxCount - userCount
+                )
+            )
+        }
+
+        return result
     }
 
     async getInventoriesByChatId(chatId: number): Promise<Map<number, InventoryItem[]>> {
@@ -373,34 +475,22 @@ class InventoryItemService extends BaseService<typeof InventoryItem> {
     async getRandomItem({
         chatId,
         id,
-        type
+        type,
+        checkRemainingCount = true
     }: GetRandomItemOptions): Promise<GetRandomItemResult> {
         const item = ItemUtils.getRandomItem(type)
-        Logger.debug(
-            'InventoryItemService.getRandomItem',
-            {
-                chatId,
-                id,
-                type,
-                item
-            }
-        )
         if (!item) return {
             item: undefined,
             count: 0
         }
 
-        const remainingCount = await this.getRemainingCount({
-            chatId,
-            id,
-            item
-        })
-        Logger.debug(
-            'InventoryItemService.getRandomItem',
-            {
-                remainingCount
-            }
-        )
+        const remainingCount = checkRemainingCount ?
+            await this.getRemainingCount({
+                chatId,
+                id,
+                item
+            }) :
+            Infinity
         if (remainingCount <= 0) {
             return {
                 item: undefined,
@@ -413,16 +503,6 @@ class InventoryItemService extends BaseService<typeof InventoryItem> {
             1 :
             RandomUtils.range(min, max)
         const availableCount = Math.min(count, remainingCount)
-
-        Logger.debug(
-            'InventoryItemService.getRandomItem',
-            {
-                count,
-                min,
-                max,
-                availableCount
-            }
-        )
 
         return {
             item,

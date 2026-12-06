@@ -209,6 +209,15 @@ export const notifySelectClassSetting = new Setting({
     valueType: SettingValueTypes.Chat
 })
 
+export const sendMessageAboutKickToChatSetting = new Setting({
+    id: 23,
+    textKey: 'kick-message/chat',
+    type: 'boolean',
+    properties: {},
+    default: true,
+    valueType: SettingValueTypes.Chat
+})
+
 export const chatSettings = [
     reactChanceSetting,
     diceAnswerChanceSetting,
@@ -228,5 +237,6 @@ export const chatSettings = [
     autoJoinSetting,
     stickerChanceSetting,
     deleteUserMinCountSetting,
-    notifySelectClassSetting
+    notifySelectClassSetting,
+    sendMessageAboutKickToChatSetting
 ]

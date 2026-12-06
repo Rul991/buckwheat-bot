@@ -42,6 +42,7 @@ class LinkScrollerButton extends ScrollerButton<T, LinkScrollerButtonData> {
             slicedObjects: chats,
             ctx,
             id,
+            page
         } = options
         const bigId = BigInt(id)
 
@@ -52,7 +53,7 @@ class LinkScrollerButton extends ScrollerButton<T, LinkScrollerButtonData> {
                     ctx,
                     data: {
                         id: bigId,
-                        index
+                        index: this._getStartIndex(page) + index
                     },
                     vars: {
                         chat

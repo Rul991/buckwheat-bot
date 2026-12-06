@@ -1,3 +1,5 @@
-include /utils/functions.pug
+include /utils/mixins.pug
 
-| Покупка #{formatNumber(money)}#{EMOJIES.MONEY}
+| Покупка 
++item(item)
+|  x#{formatNumber(count)}

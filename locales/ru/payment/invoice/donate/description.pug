@@ -1,3 +1,5 @@
-include /utils/functions.pug
+include /utils/mixins.pug
 
-| Обмен #{formatNumber(price)} #{EMOJIES.CURRENCY} на #{formatNumber(money)} #{EMOJIES.MONEY}
+| Обмен #{formatNumber(price)} #{EMOJIES.CURRENCY} на 
++item(item)
+|  x#{formatNumber(count)}

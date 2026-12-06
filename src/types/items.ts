@@ -46,6 +46,6 @@ export type ItemDrop = {
 
 export type RandomItemType = 'lootbox' | 'work'
 export type GetRandomItemResult = {
-    item: Item | undefined
+    item?: Item
     count: number
 }

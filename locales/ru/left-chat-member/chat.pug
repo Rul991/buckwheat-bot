@@ -1,0 +1,7 @@
+include /utils/mixins.pug
+
+- const emoji = bool(status == 'kicked', [EMOJIES.KICK, EMOJIES.LEFT])
+
+| #{emoji} Игрок 
++link(user)
+|  #{status == 'kicked' ? 'был изгнан' : 'вышел'} из чата!

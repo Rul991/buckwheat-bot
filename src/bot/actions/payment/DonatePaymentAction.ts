@@ -4,10 +4,11 @@ import type { PreCheckoutQueryOptions, SuccesfulPaymentOptions } from "../../../
 import type { PreCheckoutResult, SuccessfulPaymentResult } from "../../../types/results"
 import PaymentAction from "../base/PaymentAction"
 import PaymentUtils from "../../../utils/payment/PaymentUtils"
-import BalanceService from "../../../db/services/money/BalanceService"
 import DonateService from "../../../db/services/donate/DonateService"
 import Donate from "../../../db/entities/donate/Donate"
 import UserService from "../../../db/services/user/UserService"
+import { lootboxItem } from "../../../resources/items/inventory"
+import InventoryItemService from "../../../db/services/items/InventoryItemService"
 
 class DonatePaymentAction extends PaymentAction<DonatePaymentData> {
     override schema: GenMessage<DonatePaymentData> = DonatePaymentDataSchema
@@ -23,11 +24,13 @@ class DonatePaymentAction extends PaymentAction<DonatePaymentData> {
         const {
             payment,
             id,
-            data
+            data,
+            ctx
         } = options
 
+        const item = lootboxItem
         const stars = payment.total_amount
-        const money = PaymentUtils.getMoneyByStars(stars)
+        const count = PaymentUtils.getLootboxesByStars(stars)
         const chatId = Number(data.chatId)
         const user = await UserService.get(
             chatId,
@@ -35,10 +38,11 @@ class DonatePaymentAction extends PaymentAction<DonatePaymentData> {
         )
 
         await Promise.all([
-            BalanceService.add({
+            InventoryItemService.add({
                 chatId,
                 id,
-                money
+                item,
+                count
             }),
             DonateService.create(
                 new Donate({
@@ -54,8 +58,9 @@ class DonatePaymentAction extends PaymentAction<DonatePaymentData> {
             options: {
                 vars: {
                     stars,
-                    money,
-                    user
+                    count,
+                    user,
+                    item: item.getVars(ctx)
                 },
                 chatId
             }
