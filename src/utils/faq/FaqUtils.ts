@@ -3,6 +3,7 @@ import Logger from "../logs/Logger"
 import { join } from "node:path"
 import { access } from "node:fs/promises"
 import type { BotContext } from "../../types/bot"
+import { constants } from "node:fs/promises"
 
 export default class FaqUtils {
     private static readonly _rootFolder = 'locales/ru/faq/articles'
@@ -24,8 +25,10 @@ export default class FaqUtils {
                 const titlePath = join(path, `${this._titleKey}.${this._extension}`)
 
                 try {
-                    await access(textPath)
-                    await access(titlePath)
+                    await Promise.all([
+                        access(textPath, constants.R_OK),
+                        access(titlePath, constants.R_OK)
+                    ])
                 }
                 catch {
                     continue
@@ -52,7 +55,7 @@ export default class FaqUtils {
 
     static getVars(ctx: BotContext, index: number) {
         const key = this.get(index)
-        if(!key) return undefined
+        if (!key) return undefined
 
         return {
             title: ctx.t(`${this._rootKey}/${key}/${this._titleKey}`),
@@ -62,7 +65,7 @@ export default class FaqUtils {
 
     static getTitle(ctx: BotContext, index: number) {
         const key = this.get(index)
-        if(!key) return undefined
+        if (!key) return undefined
         return ctx.t(`${this._rootKey}/${key}/${this._titleKey}`)
     }
 }

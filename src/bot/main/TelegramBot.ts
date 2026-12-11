@@ -57,7 +57,7 @@ export default class TelegramBot {
 
                     const notLimited = Boolean(!ctx.update.callback_query && !commandStrings)
                     if (notLimited) {
-                        return Math.random().toString(16)
+                        return undefined
                     }
 
                     return ctx.chatId?.toString() ?? ''

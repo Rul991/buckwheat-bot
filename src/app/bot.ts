@@ -1,6 +1,5 @@
 import DevButton from "../bot/actions/callback-query/dev/DevButton"
 import DevCommand from "../bot/actions/commands/buckwheat/dev/DevCommand"
-import CreateProfileAction from "../bot/actions/message/CreateProfileAction"
 import CallbackQueryHandler from "../bot/handlers/callback/CallbackQueryHandler"
 import BuckwheatCommandHandler from "../bot/handlers/showable/BuckwheatCommandHandler"
 import MessageHandler from "../bot/handlers/message/MessageHandler"
@@ -247,6 +246,9 @@ import MigrateFromChatIdMessageAction from "../bot/actions/message/MigrateFromCh
 import ChatJoinRequestHandler from "../bot/handlers/chat-join-request/ChatJoinRequestHandler"
 import HandleChatJoinRequestAction from "../bot/actions/chat-join-request/HandleChatJoinRequestAction"
 import LeftChatMemberAction from "../bot/actions/chat-member/LeftChatMemberAction"
+import CreateProfileUseAction from "../bot/actions/before/CreateProfileUseAction"
+import MyChatMemberHandler from "../bot/handlers/chat-member/MyChatMemberHandler"
+import CreateAdminProfilesMyChatMemberAction from "../bot/actions/my-chat-member/CreateAdminProfilesMyChatMemberAction"
 
 export const runBot = async () => {
     const bot = new TelegramBot()
@@ -276,6 +278,10 @@ export const runBot = async () => {
     )
 
     bot.add(
+        new BotUseHandler()
+            .add(
+                new CreateProfileUseAction(),
+            ),
         new ConversationHandler()
             .add(
                 AddRoleplayConversation,
@@ -424,7 +430,6 @@ export const runBot = async () => {
                 new ChannelMessageAction(),
                 new PrivateMessageAction(),
                 new NewChatTitleMessageAction(),
-                new CreateProfileAction(),
                 new AntispamMessageAction(),
                 new NewMessageAction(),
                 new ChangeUsernameMessageAction(),
@@ -440,6 +445,11 @@ export const runBot = async () => {
                 new HelloNewChatMemberAction(),
                 new AutoLinkNewChatMemberAction(),
                 new SetTagNewChatMemberAction()
+            ),
+
+        new MyChatMemberHandler()
+            .add(
+                new CreateAdminProfilesMyChatMemberAction()
             ),
 
         new ConditionalCommandHandler()

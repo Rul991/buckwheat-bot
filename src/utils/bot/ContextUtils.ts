@@ -1,4 +1,4 @@
-import type { ChatFullInfo, StickerSet } from "grammy/types"
+import type { ChatFullInfo, ChatMemberAdministrator, ChatMemberOwner, StickerSet } from "grammy/types"
 import type { BotContext } from "../../types/bot"
 import ExceptionUtils from "../exceptions/ExceptionUtils"
 import type { Reactions } from "../../types/types"
@@ -12,6 +12,8 @@ type CreateInviteLinkOptions = {
     key?: string
     vars?: GrullyI18nVars
 }
+
+type Administrator = ChatMemberOwner | ChatMemberAdministrator
 
 export default class ContextUtils {
     static async react(ctx: BotContext, reaction: Reactions, messageId?: number): Promise<boolean> {
@@ -163,10 +165,22 @@ export default class ContextUtils {
         )
     }
 
+    static async getAdministrators(ctx: BotContext, chatId?: number) {
+        return await ExceptionUtils.handleAsync(
+            async () => {
+                const usedChatId = chatId || ctx.vars.chatId
+                if (!usedChatId) return [] as Administrator[]
+
+                return await ctx.api.getChatAdministrators(usedChatId, { return_bots: true })
+            },
+            [] as Administrator[]
+        )
+    }
+
     static async getFile(ctx: BotContext, fileId?: string) {
         return await ExceptionUtils.handleAsync(
             async () => {
-                if(fileId) {
+                if (fileId) {
                     return ctx.api.getFile(fileId)
                 }
 

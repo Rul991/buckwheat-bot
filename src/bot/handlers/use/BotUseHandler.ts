@@ -9,7 +9,6 @@ export default class BotUseHandler extends BaseHandler<BotUseAction> {
             async (ctx, next) => {
                 const id = ctx.vars.id
                 const chatId = ctx.vars.chatId
-                if(!(id && chatId)) return next()
                 
                 const options = {
                     ctx,

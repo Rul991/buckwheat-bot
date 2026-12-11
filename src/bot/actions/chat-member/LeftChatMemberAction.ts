@@ -11,10 +11,20 @@ export default class LeftChatMemberAction extends ChatMemberAction {
     override async execute(options: ChatMemberActionOptions): Promise<void> {
         const {
             ctx,
+            oldChatMember,
             newChatMember,
             chatId
         } = options
         const id = newChatMember.user.id
+
+        const wasLeft = ChatMemberUtils.hasStatusByChatMember(
+            oldChatMember,
+            [
+                'kicked',
+                'left',
+            ]
+        ) ?? false
+        if(wasLeft) return
 
         const isLeft = ChatMemberUtils.hasStatusByChatMember(
             newChatMember,
@@ -36,26 +46,33 @@ export default class LeftChatMemberAction extends ChatMemberAction {
             })
         ])
         const status = newChatMember.status
+        const admin = status == 'kicked' ? await ctx.vars.user.get() : undefined
 
         await Promise.allSettled([
             sendMessageToUser && MessageUtils.reply(
                 ctx,
-                'left-chat-member/user',
+                'left-chat-member/message',
                 {
                     vars: {
                         chat: ctx.chat,
-                        status
+                        status,
+                        admin,
+                        toDirectMessage: true
                     },
                     chatId: id
                 }
             ),
             sendMessageToChat && MessageUtils.reply(
                 ctx,
-                'left-chat-member/chat',
+                'left-chat-member/message',
                 {
                     vars: {
-                        user: await UserService.get(chatId, id),
-                        status
+                        user: await UserService.get(chatId, id) ?? {
+                            ...newChatMember.user,
+                            name: newChatMember.user.first_name
+                        },
+                        status,
+                        admin
                     }
                 }
             )

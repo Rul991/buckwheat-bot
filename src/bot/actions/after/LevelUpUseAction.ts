@@ -21,6 +21,7 @@ export default class LevelUpUseAction extends UseAction {
             chatId,
             id
         } = options
+        if(!chatId) return
 
         const user = await ctx.vars.user.get()
         const [levelUps, currentLevel] = await LevelService.getLevelUps(chatId, id)

@@ -1,0 +1,19 @@
+include /utils/mixins.pug
+
+- const emoji = bool(status == 'kicked', [EMOJIES.KICK, EMOJIES.LEFT])
+
+| #{emoji} 
+if !toDirectMessage
+    | Игрок 
+    +link(user)
+    |  #{status == 'kicked' ? 'был изгнан' : 'вышел'}
+else 
+    | Вы #{status == 'kicked' ? 'были изгнаны' : 'вышли'}
+|  из чата
+if chat
+    |  
+    u #{chat.title}
+if admin
+    |  игроком 
+    +link(admin)
+| !

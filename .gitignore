@@ -1,5 +1,4 @@
 .*
-*.lock
 node_modules
 /logs/
 *.sh
