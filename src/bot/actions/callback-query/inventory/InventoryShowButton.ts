@@ -9,6 +9,7 @@ import ItemUtils from "../../../../utils/items/ItemUtils"
 import MessageUtils from "../../../../utils/bot/MessageUtils"
 import { showItemKeyboard } from "../../../keyboards/inventory"
 import InventoryItem from "../../../../db/entities/items/InventoryItem"
+import RecipeUtils from "../../../../utils/recipes/RecipeUtils"
 
 class InventoryShowButton extends CallbackQueryAction<InventoryShowButtonData> {
     override defaultTextKey: string = 'button/show'
@@ -53,6 +54,7 @@ class InventoryShowButton extends CallbackQueryAction<InventoryShowButtonData> {
             id,
             item,
         })
+        const canCraft = RecipeUtils.canCraft(item)
 
         await MessageUtils.editText(
             ctx,
@@ -66,7 +68,8 @@ class InventoryShowButton extends CallbackQueryAction<InventoryShowButtonData> {
                         work: ItemUtils.getDropPercents(item, 'work'),
                         lootbox: ItemUtils.getDropPercents(item, 'lootbox')
                     },
-                    ammo: item.gun?.ammo.getTitle(ctx)
+                    ammo: item.gun?.ammo.getVars(ctx),
+                    canCraft
                 },
                 keyboard: await showItemKeyboard(
                     ctx,

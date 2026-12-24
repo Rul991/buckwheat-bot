@@ -1,0 +1,11 @@
+include /utils/mixins.pug
+
+| #{EMOJIES.GIFT} Игрок 
++link(owner)
+| , передал 
+u
+    +card(card)
+    |  x#{formatNumber(count)}
+|  игроку 
++link(target)
+| !

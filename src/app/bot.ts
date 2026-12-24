@@ -249,6 +249,9 @@ import LeftChatMemberAction from "../bot/actions/chat-member/LeftChatMemberActio
 import CreateProfileUseAction from "../bot/actions/before/CreateProfileUseAction"
 import MyChatMemberHandler from "../bot/handlers/chat-member/MyChatMemberHandler"
 import CreateAdminProfilesMyChatMemberAction from "../bot/actions/my-chat-member/CreateAdminProfilesMyChatMemberAction"
+import NothingCommand from "../bot/actions/commands/buckwheat/nothing/NothingCommand"
+import GiveCardConversation from "../bot/actions/conversations/card/GiveCardConversation"
+import GiveCardButton from "../bot/actions/callback-query/card/GiveCardButton"
 
 export const runBot = async () => {
     const bot = new TelegramBot()
@@ -301,6 +304,7 @@ export const runBot = async () => {
                 SellCardConversation,
                 ShortCommandAddConversation,
                 BusinessStockSellConversation,
+                GiveCardConversation,
             ),
 
         new ChatMemberHandler()
@@ -423,6 +427,7 @@ export const runBot = async () => {
                 DuelEffectsButton,
                 DuelSkillsButton,
                 DuelSkillUseButton,
+                GiveCardButton,
             ),
 
         new MessageHandler()
@@ -548,7 +553,8 @@ export const runBot = async () => {
                 new BusinessCommand(),
                 new SkillCommand(),
                 new SkillBookCommand(),
-                new DuelCommand()
+                new DuelCommand(),
+                new NothingCommand(),
             ),
 
         new PhotoActionHandler()

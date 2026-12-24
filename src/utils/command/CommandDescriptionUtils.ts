@@ -68,6 +68,24 @@ export default class CommandDescriptionUtils {
         return this._descriptionArraysByTypes[type].values().toArray()
     }
 
+    static getByAliasOrName(name: string): CommandDescription | undefined {
+        for (const type of this.types) {
+            const descriptionMap = this._descriptionsByTypes[type]
+            const descriptionByName = descriptionMap.get(name)
+            if(descriptionByName) {
+                return descriptionByName
+            }
+
+            for (const description of descriptionMap.values()) {
+                if(description.aliases.includes(name)) {
+                    return description
+                }
+            }
+        }
+
+        return undefined
+    }
+
     static getRandom(type: CommandType): CommandDescription | undefined {
         return RandomUtils.choose(
             this.getArray(type)
@@ -86,5 +104,10 @@ export default class CommandDescriptionUtils {
             description: ctx.t(description),
             argumentText: needData ? ctx.t(argumentText) : ''
         }
+    }
+
+    static getFullDescription(ctx: BotContext, commandDescription: CommandDescription): string {
+        const fullDescriptionKey = commandDescription.fullDescription
+        return ctx.t(fullDescriptionKey)
     }
 }

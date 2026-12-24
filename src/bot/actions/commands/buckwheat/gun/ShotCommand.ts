@@ -1,4 +1,4 @@
-import DuelistService from "../../../../../db/services/duel/DuelistService"
+import GunService from "../../../../../db/services/gun/GunService"
 import SelectedGunService from "../../../../../db/services/gun/SelectedGunService"
 import InventoryItemService from "../../../../../db/services/items/InventoryItemService"
 import UserService from "../../../../../db/services/user/UserService"
@@ -70,7 +70,7 @@ export default class ShotCommand extends BuckwheatCommand {
             }
         }
 
-        const gunResult = await DuelistService.gun({
+        const gunResult = await GunService.gun({
             chatId,
             owner: id,
             target: replyId,

@@ -39,8 +39,11 @@ export default class CreateAdminProfilesMyChatMemberAction extends MyChatMemberA
             chatId
         )
 
-        await Promise.all(
-            admins.map(async admin => {
+        const bot = ctx.me
+        const botId = bot.id
+
+        await Promise.all([
+            ...admins.map(async admin => {
                 const user = admin.user
                 const id = user.id
 
@@ -49,7 +52,12 @@ export default class CreateAdminProfilesMyChatMemberAction extends MyChatMemberA
                     id,
                     user
                 )
-            })
-        )
+            }),
+            UserService.defaultCreate(
+                chatId,
+                botId,
+                bot
+            )
+        ])
     }
 }

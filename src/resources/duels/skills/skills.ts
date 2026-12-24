@@ -9,11 +9,13 @@ import RandomDamageMethod from "../../../utils/duel/methods/damage/RandomDamageM
 import SimpleEffectAddMethod from "../../../utils/duel/methods/effect/add/SimpleEffectAddMethod"
 import DeleteEffectsMethod from "../../../utils/duel/methods/effect/delete/DeleteEffectsMethod"
 import PercentHealMethod from "../../../utils/duel/methods/heal/PercentHealMethod"
+import ItemUseMethod from "../../../utils/duel/methods/item/ItemUseMethod"
 import PercentManaMethod from "../../../utils/duel/methods/mana/PercentManaMethod"
 import SimpleManaMethod from "../../../utils/duel/methods/mana/SimpleManaMethod"
 import MoneyLevelMethod from "../../../utils/duel/methods/money/MoneyLevelMethod"
 import ReturnDamageMethod from "../../../utils/duel/methods/reaction/ReturnDamageMethod"
 import Skill from "../../../utils/duel/skill/Skill"
+import { fireGunFuelItem, fireGunItem } from "../../items/inventory"
 import { mockeryEffect, inspiringMotifEffect, hymnOfResilienceEffect, deafenedEffect, droneShieldEffect, oilSlickEffect, shockTrapEffect, turretEffect, bleedEffect, knightRallyEffect, burnEffect, emberEffect, frostbiteEffect, poisonEffect, shadowCloakEffect, smokeBombEffect, venomTrapEffect } from "./effects"
 
 export const devSkill = new Skill({
@@ -862,6 +864,25 @@ export const assassinateSkill = new Skill({
     }
 })
 
+export const firegunSkill = new Skill({
+    id: 83,
+    level: 17,
+    key: 'engineer/firegun',
+    methods: {
+        caster: [
+            new ItemUseMethod(() => fireGunFuelItem),
+            new ItemUseMethod(() => fireGunItem),
+        ],
+        target: [
+            new SimpleEffectAddMethod(
+                burnEffect,
+                5,
+                2
+            )
+        ]
+    }
+})
+
 export const skills: Skill[] = [
     devSkill,
     attackUniversalSkill,
@@ -946,4 +967,5 @@ export const skills: Skill[] = [
     hookAndPullSkill,
     masterPickpocketSkill,
     assassinateSkill,
+    firegunSkill,
 ]

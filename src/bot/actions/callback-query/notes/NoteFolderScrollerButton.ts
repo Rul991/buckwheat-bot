@@ -1,7 +1,7 @@
 import type { GenMessage } from "@bufbuild/protobuf/codegenv2"
 import type NoteFolder from "../../../../db/entities/notes/NoteFolder"
 import { InlineKeyboard } from "grammy"
-import { type NoteFolderScrollerButtonData, NoteFolderScrollerButtonDataSchema } from "../../../../protos/notes_pb"
+import { type NoteFolderScrollerButtonData, NoteFolderScrollerButtonDataSchema, NoteSortMode } from "../../../../protos/notes_pb"
 import type { CallbackQueryActionOptions } from "../../../../types/action-options"
 import type { ScrollerButtonEditMessageOptions } from "../../../../types/options"
 import type { ScrollerButtonEditMessageResult } from "../../../../types/results"
@@ -81,6 +81,7 @@ class NoteFolderScrollerButton extends ScrollerButton<T, NoteFolderScrollerButto
                                 value: false
                             }
                         },
+                        sortMode: NoteSortMode.Name
                     },
                     key: 'notes-folder/button/show',
                     vars: {

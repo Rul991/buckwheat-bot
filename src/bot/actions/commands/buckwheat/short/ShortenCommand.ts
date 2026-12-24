@@ -20,17 +20,17 @@ export default class ShortenCommand extends BuckwheatCommand {
         const {
             id,
             ctx,
-            other = ''
+            other = '',
         } = options
 
         const commands = StringUtils.splitByCommands(other, 1)
         if (commands.length >= 2) {
-            const [command, text] = commands
+            const [command, text] = commands as [string, string]
             const shortCommand = await ShortCommandService.create(
                 new ShortCommand({
                     id,
                     command: command!.toLowerCase(),
-                    text: text!
+                    text,
                 })
             )
 

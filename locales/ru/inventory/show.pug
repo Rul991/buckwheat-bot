@@ -22,8 +22,11 @@ blockquote(expandable) !{itemVars.description}
 |
 |
 +plain_bold_param(`${EMOJIES.LIST} Тип`, type)
-+plain_bold_param(`${EMOJIES.MONEY} Рыночная цена`, `${formatNumber(item.basePrice)}${EMOJIES.MONEY}`)
++plain_bold_param(`${EMOJIES.CRAFT} Крафтится`, bool(canCraft))
+|
+|
 +plain_bold_param(`${EMOJIES.COUNT} Кол-во`, `x${formatNumber(inventoryItem.count)} ${item.isConsumable ? '' : `(${EMOJIES.INFINITY})`}`)
++plain_bold_param(`${EMOJIES.MONEY} Рыночная цена`, `${formatNumber(item.basePrice)}${EMOJIES.MONEY}`)
 if item.rarity >= 0
     |
     |
@@ -38,4 +41,6 @@ if item.rarity >= 0
 +condition(`${EMOJIES.GUN} Оружие`, item.gun)
     - const [min, max] = item.gun.damage
     +plain_code_param(`     ${EMOJIES.MINUS} Урон`, `${formatNumber(min)} - ${formatNumber(max)}`)
-    +plain_code_param(`     ${EMOJIES.MINUS} Патроны`, ammo)
+    +plain_code_param(`     ${EMOJIES.MINUS} Патроны`, '')
+    code
+        +item(ammo)

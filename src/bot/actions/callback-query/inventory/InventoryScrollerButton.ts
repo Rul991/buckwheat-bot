@@ -77,8 +77,7 @@ class InventoryScrollerButton extends ScrollerButton<T, InventoryScrollerButtonD
             })
             .filter(v => v !== undefined)
             .sort((a, b) => {
-                return (b.item.rarity - a.item.rarity) ||
-                    (b.vars.title.localeCompare(a.vars.title))
+                return (a.vars.title.localeCompare(b.vars.title))
             })
             .map(v => {
                 return {

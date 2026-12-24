@@ -31,7 +31,8 @@ class NoteShowButton extends CallbackQueryAction<NoteShowButtonData> {
 
         const {
             page,
-            noteId
+            noteId,
+            sortMode
         } = data
 
         const note = await NoteService.get(noteId)
@@ -68,7 +69,8 @@ class NoteShowButton extends CallbackQueryAction<NoteShowButtonData> {
                         id,
                         note,
                         page,
-                        owner: folder.owner
+                        owner: folder.owner,
+                        sortMode
                     }
                 )
             }

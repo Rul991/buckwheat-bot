@@ -1,6 +1,7 @@
 import { showRecipeKeyboard } from "../../bot/keyboards/recipe"
 import InventoryItemService from "../../db/services/items/InventoryItemService"
 import type { BotContext } from "../../types/bot"
+import type Item from "../items/Item"
 import type Recipe from "./Recipe"
 
 type ShowOptions = {
@@ -24,6 +25,16 @@ export default class RecipeUtils {
 
     static get(id: number) {
         return this._recipes.get(id)
+    }
+
+    static canCraft(item: Item): boolean {
+        for (const recipe of this._recipes.values()) {
+            if(recipe.result.item == item) {
+                return true
+            }
+        }
+
+        return false
     }
 
     static getAll(): Recipe[] {

@@ -13,7 +13,7 @@ type T = []
 class ShortCommandAddConversation extends ConversationAction<T> {
     override name: string = 'short-command-add'
 
-    protected override async _execute(conversation: Conversation<BotContext, Context>, ctx: Context, ...[]: T): Promise<void> {
+    protected override async _execute(conversation: Conversation<BotContext, Context>, ctx: Context, ...[]: T): Promise<unknown> {
         const needId = ctx.from!.id
         const wrongName = await conversation.external(
             async ctx => ctx.t('shorten/conversation/name')
@@ -29,7 +29,7 @@ class ShortCommandAddConversation extends ConversationAction<T> {
         const command = StringUtils.splitBySpace(rawCommand, 1)[0]!
 
         if (command == wrongName) {
-            await ConversationUtils.replyInConversation(
+            return await ConversationUtils.replyInConversation(
                 conversation,
                 'shorten/conversation/wrong-name',
                 {
@@ -39,16 +39,17 @@ class ShortCommandAddConversation extends ConversationAction<T> {
                     }
                 }
             )
-            return
         }
 
-        const text = await ConversationUtils.getText({
+        const msg = await ConversationUtils.getMessage({
             conversation,
             needId,
             max: MAX_SHORT_COMMAND_TEXT_LENGTH,
             lazyKeys: ['user'],
             key: 'shorten/conversation/enter/text'
         })
+        const text = msg.text
+        const entities = msg.entities
 
         const shortCommand = await conversation.external(
             async _ => {
@@ -56,7 +57,8 @@ class ShortCommandAddConversation extends ConversationAction<T> {
                     new ShortCommand({
                         id: needId,
                         command: command.toLowerCase(),
-                        text
+                        text,
+                        entities
                     })
                 )
             }

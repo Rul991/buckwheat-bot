@@ -1,4 +1,5 @@
 import ChatService from "../../../../../db/services/chat/ChatService"
+import MessagesService from "../../../../../db/services/message/MessagesService"
 import BalanceService from "../../../../../db/services/money/BalanceService"
 import UserService from "../../../../../db/services/user/UserService"
 import type { BuckwheatCommandOptions } from "../../../../../types/action-options"
@@ -20,6 +21,15 @@ export default class StatsCommand extends BuckwheatCommand {
         const uniqueUsers = await UserService.getUniqueUsersCount()
         const money = await BalanceService.getEnvellBalance()
 
+        const [dayActiveUsers, monthActiveUsers] = await Promise.all([
+            MessagesService.getTotalActiveUsersCount('day'),
+            MessagesService.getTotalActiveUsersCount('month'),
+        ])
+        const activeUsers = {
+            day: dayActiveUsers,
+            month: monthActiveUsers,
+        }
+
         return {
             key: 'stats/info',
             options: {
@@ -27,7 +37,8 @@ export default class StatsCommand extends BuckwheatCommand {
                     chats,
                     users,
                     uniqueUsers,
-                    money
+                    money,
+                    activeUsers,
                 }
             }
         }

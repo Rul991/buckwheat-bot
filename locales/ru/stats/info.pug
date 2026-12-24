@@ -9,3 +9,7 @@ include /utils/mixins.pug
 |
 +plain_bold_param(`${EMOJIES.PLAYER} Кол-во игроков`, formatNumber(users))
 +plain_bold_param(`${EMOJIES.UNIQUE} Кол-во уник. игроков`, formatNumber(uniqueUsers))
+|
+|
++plain_bold_param(`${TIME_EMOJIES.DAY} Уник. игроков за день`, formatNumber(activeUsers.day))
++plain_bold_param(`${TIME_EMOJIES.MONTH} Уник. игроков за месяц`, formatNumber(activeUsers.month))

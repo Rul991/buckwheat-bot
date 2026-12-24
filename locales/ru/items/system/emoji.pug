@@ -31,6 +31,8 @@ include /utils/emojies.pug
         time: EMOJIES.TIME,
         soap: '🧼',
         lootbox: EMOJIES.LOOTBOX,
+        bolt: '🔩',
+        fire: '🔥',
     }
 
-| #{emojies[key]}
+| #{emojies[key] || EMOJIES.ITEM}

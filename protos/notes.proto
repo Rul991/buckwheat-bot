@@ -1,10 +1,16 @@
 syntax = "proto3";
 import "scroller.proto";
 
+enum NoteSortMode {
+    Name = 0; // a -> z
+    Date = 1; // older -> newer
+}
+
 message NoteScrollerButtonData {
     ScrollerData data = 1;
     uint32 folderId = 2; // note folder's id (show only folder's notes)
     uint64 owner = 3; // note owner's id
+    NoteSortMode sortMode = 4; // note sort mode
 }
 
 message NoteAddButtonData {
@@ -14,6 +20,7 @@ message NoteAddButtonData {
 
 message NoteShowButtonData {
     uint64 id = 1; // user's id
+    NoteSortMode sortMode = 2; // note sort mode
     uint32 noteId = 3; // note's id
     uint32 page = 4; // back page's index
 }

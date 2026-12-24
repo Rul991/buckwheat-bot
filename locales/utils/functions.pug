@@ -95,3 +95,8 @@ include /utils/emojies.pug
     }
 
     const percents = (current, max) => `${formatNumber(floor(current / max * 100, 3))}%`
+
+    const capilatizeLines = text => text
+        .split('\n')
+        .map(line => line.charAt(0).toUpperCase() + line.slice(1))
+        .join('\n')

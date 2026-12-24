@@ -1,4 +1,5 @@
 import { GREED_BOX_LEAVE_CHANCE } from "../../consts/chances"
+import { IS_DEV } from "../../consts/env"
 import { BAN_ITEM_CHANCE, GREED_BOX_PRIZE, MAX_GREED_BOX_PRIZE } from "../../consts/number"
 import { COOKIE_TIME, MILLISECONDS_IN_MINUTE } from "../../consts/time"
 import DuelistService from "../../db/services/duel/DuelistService"
@@ -811,7 +812,7 @@ export const lootboxItem = new Item({
         use: async (options) => LootBoxUtils.use(options)
     },
     maxCount: {
-        use: 100000
+        use: IS_DEV ? Infinity : 100_000
     },
     drop: {
         rarity: 6,
@@ -837,6 +838,39 @@ export const damItem = new Item({
     isConsumable: true,
     basePrice: 50_000,
     emoji: 'wood'
+})
+
+export const boltItem = new Item({
+    id: 45,
+    key: 'other/bolt',
+    isConsumable: true,
+    basePrice: 250,
+    emoji: 'bolt',
+    drop: {
+        rarity: 3,
+        lootBoxCount: [1, 5],
+        canDropFromWork: true
+    }
+})
+
+export const fireGunFuelItem = new Item({
+    id: 46,
+    key: 'firegun/fuel',
+    isConsumable: true,
+    basePrice: 750,
+    emoji: 'fire',
+})
+
+export const fireGunItem = new Item({
+    id: 47,
+    key: 'firegun/gun',
+    isConsumable: false,
+    basePrice: 7_500,
+    emoji: 'fire',
+    gun: {
+        ammo: fireGunFuelItem,
+        damage: [750, 1500]
+    }
 })
 
 export const inventoryItems: Item<any>[] = [
@@ -884,5 +918,8 @@ export const inventoryItems: Item<any>[] = [
     soapGunItem,
     lootboxItem,
     lootboxMaterialItem,
-    damItem
+    damItem,
+    boltItem,
+    fireGunFuelItem,
+    fireGunItem
 ]

@@ -53,5 +53,3 @@ message ClanBalanceShowButtonData {
     uint64 id = 1; // user's id
     uint32 clanId = 2; // clan's id
 }
-
-message 

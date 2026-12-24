@@ -77,6 +77,16 @@ type ItemUseResult<T> =
         itemResult: T | undefined
     }
 
+type ItemCanUseResult = 
+    | {
+        ok: false
+        reason: string
+    }
+    | {
+        ok: true
+        inventoryItem: InventoryItem
+    }
+
 type GiftResult = {
     ok: boolean
     reason: string
@@ -236,14 +246,12 @@ class InventoryItemService extends BaseService<typeof InventoryItem> {
         }
     }
 
-    async use<T>({
+    async canUse({
         chatId,
         id,
         item,
         count = 1,
-        ctx,
-        isUseCallback = true
-    }: UseOptions<T>): Promise<ItemUseResult<T>> {
+    }: Omit<UseOptions<unknown>, 'ctx' | 'isUseCallback'>): Promise<ItemCanUseResult> {
         const inventoryItem = await this.get({
             chatId,
             id,
@@ -257,6 +265,31 @@ class InventoryItemService extends BaseService<typeof InventoryItem> {
                 reason: 'not-enough-count'
             }
         }
+
+        return {
+            ok: true,
+            inventoryItem
+        }
+    }
+
+    async use<T>(options: UseOptions<T>): Promise<ItemUseResult<T>> {
+        const {
+            chatId,
+            id,
+            item,
+            count = 1,
+            ctx,
+            isUseCallback = true
+        } = options
+        
+        const canUseResult = await this.canUse(options)
+        if(!canUseResult.ok) {
+            return canUseResult
+        }
+
+        const {
+            inventoryItem
+        } = canUseResult
 
         const itemResult: T | undefined = isUseCallback ? await item.use({
             ctx,
@@ -414,11 +447,11 @@ class InventoryItemService extends BaseService<typeof InventoryItem> {
                 )
                 continue
             }
-            
+
             newItems.push(item)
         }
 
-        if(!newItems.length) {
+        if (!newItems.length) {
             return result
         }
 
@@ -434,7 +467,7 @@ class InventoryItemService extends BaseService<typeof InventoryItem> {
 
             for (const inventory of inventories.values()) {
                 for (const inventoryItem of inventory) {
-                    if(inventoryItem.itemId !== itemId) continue
+                    if (inventoryItem.itemId !== itemId) continue
                     const {
                         id: userId,
                         count

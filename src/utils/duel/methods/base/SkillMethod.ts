@@ -25,10 +25,14 @@ export default abstract class SkillMethod {
     }
 
     async getData(options: Omit<MethodGetDataOptions, 'boost'>): Promise<number> {
+        const {
+            power,
+            attack
+        } = options
         return Math.round(
             await this._getData({
                 ...options,
-                boost: this.getBoost(options.attack)
+                boost: this.getBoost(attack, power)
             })
         )
     }
@@ -41,15 +45,19 @@ export default abstract class SkillMethod {
         return await this._execute(options)
     }
 
-    getBoost(attack: SkillAttack): number {
+    getBoost(attack: SkillAttack, power: number): number {
+        let boost: number
         if (attack == SkillAttack.Fail) {
-            return this._attackCoef.fail
+            boost = this._attackCoef.fail
         }
         else if (attack == SkillAttack.Crit) {
-            return this._attackCoef.crit
+            boost = this._attackCoef.crit
+        }
+        else {
+            boost = this._attackCoef.normal
         }
 
-        return this._attackCoef.normal
+        return boost * power
     }
 
     getSuccessTextVars(options: MethodGetSuccessTextOptions): GrullyI18nVars {

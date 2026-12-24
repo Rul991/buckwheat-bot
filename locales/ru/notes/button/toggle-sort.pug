@@ -1,0 +1,11 @@
+include /utils/emojies.pug
+
+-
+    const modes = [
+        'имени',
+        'дате'
+    ]
+    const newIndex = (sortMode + 1) % modes.length
+    const mode = modes[newIndex]
+
+| #{EMOJIES.UPDATE} Сорт. по #{mode}

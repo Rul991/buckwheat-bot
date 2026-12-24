@@ -9,7 +9,7 @@ import ScrollerButton from "../scroller/ScrollerButton"
 import MessagesService from "../../../../db/services/message/MessagesService"
 import DeleteUserButton from "./DeleteUserButton"
 
-type T = Awaited<ReturnType<typeof MessagesService['getTotalUnactiveUsers']>>[number]
+type T = Awaited<ReturnType<typeof MessagesService['getChatUnactiveUsers']>>[number]
 
 class DeleteUserScrollerButton extends ScrollerButton<T, DeleteUserScrollerButtonData> {
     override schema: GenMessage<DeleteUserScrollerButtonData> = DeleteUserScrollerButtonDataSchema
@@ -26,7 +26,7 @@ class DeleteUserScrollerButton extends ScrollerButton<T, DeleteUserScrollerButto
             chatId
         } = options
         const meId = ctx.me.id
-        return await MessagesService.getTotalUnactiveUsers(chatId, meId)
+        return await MessagesService.getChatUnactiveUsers(chatId, meId)
     }
 
     protected override async _getKeyboard(options: ScrollerButtonEditMessageOptions<T, DeleteUserScrollerButtonData>): Promise<InlineKeyboard> {

@@ -1,5 +1,6 @@
-import { index, prop } from "@typegoose/typegoose"
+import { index, prop, Severity } from "@typegoose/typegoose"
 import IdEntity from "../base/IdEntity"
+import type { MessageEntity } from "grammy/types"
 
 @index(
     {
@@ -17,13 +18,18 @@ export default class ShortCommand extends IdEntity {
     @prop()
     text: string
 
+    @prop({ allowMixed: Severity.ALLOW })
+    entities?: MessageEntity[]
+
     constructor({
         id,
         command,
-        text
+        text,
+        entities
     }: Omit<ShortCommand, '_id'>) {
         super(id)
         this.command = command
         this.text = text
+        this.entities = entities
     }
 }

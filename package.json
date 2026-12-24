@@ -1,7 +1,7 @@
 {
   "name": "buckwheat-bot",
   "description": "Fan Favorite Chat Manager of Envell",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "module": "src/app/index.ts",
   "scripts": {
     "dev": "DEV_MODE=dev bun run --watch src/app/index.ts",

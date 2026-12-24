@@ -179,7 +179,7 @@ export default class TotalService {
     }
 
     static async deleteUnactiveUsers(chatId: number, meId: number) {
-        const users = await MessagesService.getTotalUnactiveUsers(chatId, meId)
+        const users = await MessagesService.getChatUnactiveUsers(chatId, meId)
         const ids = users
             .map(v => v.id)
             .filter(v => v != meId)

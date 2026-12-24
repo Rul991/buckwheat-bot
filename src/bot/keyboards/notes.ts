@@ -1,4 +1,5 @@
 import type Note from "../../db/entities/notes/Note"
+import type { NoteSortMode } from "../../protos/notes_pb"
 import KeyboardCreator from "../../utils/keyboard/KeyboardCreator"
 import NoteDeleteButton from "../actions/callback-query/notes/NoteDeleteButton"
 import NoteFolderScrollerButton from "../actions/callback-query/notes/NoteFolderScrollerButton"
@@ -44,6 +45,7 @@ export const showNoteKeyboard = KeyboardCreator.create<{
     note: Note
     page: number
     owner: number
+    sortMode: NoteSortMode
 }>(
     async ({
         ctx,
@@ -54,7 +56,8 @@ export const showNoteKeyboard = KeyboardCreator.create<{
         const owner = BigInt(data.owner)
         const {
             note,
-            page
+            page,
+            sortMode
         } = data
         const folderId = note.folderId
 
@@ -85,8 +88,9 @@ export const showNoteKeyboard = KeyboardCreator.create<{
                             data: {
                                 case: 'page',
                                 value: page
-                            }
-                        }
+                            },
+                        },
+                        sortMode,
                     },
                     key: 'button/back'
                 })

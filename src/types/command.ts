@@ -6,6 +6,7 @@ export type CommandDescription = {
     name: string
     aliases: string[]
     description: string,
+    fullDescription: string,
     needData: boolean,
     isSupportReply: boolean,
     argumentText: string,

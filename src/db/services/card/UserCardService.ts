@@ -8,6 +8,23 @@ import BaseService from "../base/BaseService"
 import InventoryItemService from "../items/InventoryItemService"
 import CardService from "./CardService"
 
+type GiftOptions = {
+    chatId: number
+    owner: number
+    target: number
+    cardId: number
+    count: number
+}
+
+type GiftResult =
+    | {
+        ok: true
+    }
+    | {
+        ok: false
+        reason: string
+    }
+
 type UnpackOptions = {
     chatId: number
     id: number
@@ -100,8 +117,8 @@ class UserCardService extends BaseService<typeof UserCard> {
         return !!(result && result.count > 0)
     }
 
-    async get(filter: UserCardOptions) {
-        return await this._repo.findOne(filter)
+    async get({ chatId, id, card }: UserCardOptions) {
+        return await this._repo.findOne({ chatId, id, card })
     }
 
     async add({ chatId, id, card, count = 1 }: AddOptions) {
@@ -236,6 +253,51 @@ class UserCardService extends BaseService<typeof UserCard> {
                 cards
             },
             card
+        }
+    }
+
+    async gift({
+        chatId,
+        owner,
+        target,
+        cardId: card,
+        count
+    }: GiftOptions): Promise<GiftResult> {
+        if(count <= 0 || target == owner) {
+            return {
+                ok: true
+            }
+        }
+
+        const ownerUserCard = await this.get({
+            chatId,
+            id: owner,
+            card
+        })
+        if (!ownerUserCard || ownerUserCard.count < count) {
+            return {
+                ok: false,
+                reason: 'low-count'
+            }
+        }
+
+        await Promise.all([
+            this.add({
+                chatId,
+                id: owner,
+                card,
+                count: -count
+            }),
+            this.add({
+                chatId,
+                id: target,
+                card,
+                count
+            }),
+        ])
+
+        return {
+            ok: true
         }
     }
 }

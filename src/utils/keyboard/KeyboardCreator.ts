@@ -23,7 +23,10 @@ export default class KeyboardCreator {
         } = options
         let keyboard = new InlineKeyboard()
 
-        const indexes = ArrayUtils.generateMultipliedSequence(options)
+        const indexes = ArrayUtils.generateMultipliedSequence({
+            ...options,
+            maxValue: Math.max(options.maxValue, 1)
+        })
         const grid = ArrayUtils.objectsGrid({
             objects: indexes,
             width: gridWidth

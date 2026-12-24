@@ -1,0 +1,32 @@
+include /utils/mixins.pug
+
+- const argumentText = `${description.needData ? ` [${description.argumentText}]` : ''}`
+- const title = `Баквит ${description.name}${argumentText}`
+
++heading()
+    code #{title}
+    if description.isSupportReply
+        |  #{EMOJIES.REPLY}
+
+|
+blockquote !{capilatizeLines(description.description)}
+|
+|
+|
+if description.aliases.length > 0
+    +heading(EMOJIES.BLOCKQUOTE, false)
+        | Также доступна, как:
+    +pins(
+        description.aliases.map(name => `Баквит ${name}`),
+        {
+            tag: 'code',
+            emoji: EMOJIES.MINUS
+        }
+    )
+|
+|
+if !description.fullDescription.startsWith('{{')
+    +heading(EMOJIES.QUESTION)
+        | Как пользоваться?
+    blockquote(expandable)
+        | !{description.fullDescription}

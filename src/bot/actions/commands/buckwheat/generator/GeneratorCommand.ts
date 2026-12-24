@@ -7,7 +7,7 @@ import GeneratorUtils from "../../../../../utils/generator/GeneratorUtils"
 import BuckwheatCommand from "../../../base/BuckwheatCommand"
 
 export default class GeneratorCommand extends BuckwheatCommand {
-    override aliases: string[] = ['генераторы', 'ген']
+    override aliases: string[] = ['генераторы', 'ген', 'геннадий', 'генадий']
     override filename: string = 'generator'
     override minimumRank: number = RankUtils.min
     override settingId: number = 135

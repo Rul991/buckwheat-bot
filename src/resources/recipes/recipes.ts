@@ -1,5 +1,5 @@
 import Recipe from "../../utils/recipes/Recipe"
-import { craftWorkUpItem, damItem, fuelOreItem, glassItem, lootboxItem, lootboxMaterialItem, metalItem, orbitalGunItem, pistolAmmoItem, stringsItem, valGiftItem, valLeafItem, woodItem, woodSwordItem } from "../items/inventory"
+import { boltItem, craftWorkUpItem, damItem, fireGunFuelItem, fireGunItem, fuelOreItem, glassItem, lootboxItem, lootboxMaterialItem, metalItem, orbitalGunItem, pistolAmmoItem, stringsItem, valGiftItem, valLeafItem, woodItem, woodSwordItem } from "../items/inventory"
 
 export const craftWorkUpRecipe = new Recipe({
     id: 0,
@@ -120,7 +120,7 @@ export const orbitalGunRecipe = new Recipe({
 export const woodFromDamRecipe = new Recipe({
     id: 6,
     level: 35,
-    experience: 5,
+    experience: 50,
     materials: [
         {
             item: damItem,
@@ -133,6 +133,66 @@ export const woodFromDamRecipe = new Recipe({
     }
 })
 
+export const boltRecipe = new Recipe({
+    id: 7,
+    level: 1,
+    experience: 3,
+    materials: [
+        {
+            item: metalItem,
+            count: 3
+        }
+    ],
+    result: {
+        item: boltItem,
+        count: 1
+    }
+})
+
+export const fireGunFuelRecipe = new Recipe({
+    id: 8,
+    level: 17,
+    experience: 17,
+    materials: [
+        {
+            item: metalItem,
+            count: 2
+        },
+        {
+            item: fuelOreItem,
+            count: 1
+        }
+    ],
+    result: {
+        item: fireGunFuelItem,
+        count: 1
+    }
+})
+
+export const fireGunRecipe = new Recipe({
+    id: 9,
+    level: 17,
+    experience: 170,
+    materials: [
+        {
+            item: metalItem,
+            count: 5
+        },
+        {
+            item: boltItem,
+            count: 3
+        },
+        {
+            item: fireGunFuelItem,
+            count: 1
+        }
+    ],
+    result: {
+        item: fireGunItem,
+        count: 1
+    }
+})
+
 export const recipes: Recipe[] = [
     craftWorkUpRecipe,
     pistolAmmoRecipe,
@@ -140,5 +200,8 @@ export const recipes: Recipe[] = [
     woodSwordRecipe,
     lootboxRecipe,
     orbitalGunRecipe,
-    woodFromDamRecipe
+    woodFromDamRecipe,
+    boltRecipe,
+    fireGunFuelRecipe,
+    fireGunRecipe
 ]

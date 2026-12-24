@@ -159,4 +159,13 @@ export default class MessageEntityUtils {
 
         return this.entitiesToHtml(StringUtils.sanitizeHTML(other), otherEntities)
     }
+
+    static addOffset(entities: MessageEntity[], offset: number): MessageEntity[] {
+        return entities.map(entity => {
+            return {
+                ...entity,
+                offset: entity.offset + offset
+            }
+        })
+    }
 }

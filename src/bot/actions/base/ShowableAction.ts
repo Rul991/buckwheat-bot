@@ -18,12 +18,13 @@ export default abstract class ShowableAction<T extends CommandType> extends Rank
     }
 
     get commandDescription(): CommandDescription {
-        const key = this.filename
+        const filename = this.filename
 
         return {
             name: this.name,
-            argumentText: `commands/texts/${key}/argument`,
-            description: `commands/texts/${key}/description`,
+            argumentText: `commands/texts/${filename}/argument`,
+            description: `commands/texts/${filename}/description`,
+            fullDescription: `commands/texts/${filename}/full-description`,
             aliases: this.aliases,
             isSupportReply: this.isSupportReply,
             needData: this.needData,

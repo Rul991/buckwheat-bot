@@ -6,7 +6,7 @@ import type { ConversationActionOptions } from "../../../types/action-options"
 import { MAX_CONVERSATION_TIME } from "../../../consts/time"
 
 export default abstract class ConversationAction<T extends any[] = any[]> extends BaseAction {
-    protected abstract _execute(conversation: Conversation<BotContext, Context>, ctx: Context, ...args: T): Promise<void>
+    protected abstract _execute(conversation: Conversation<BotContext, Context>, ctx: Context, ...args: T): Promise<unknown>
 
     override async execute(_: ConversationActionOptions): Promise<MiddlewareFn<ConversationFlavor<BotContext>>> {
         return createConversation<BotContext, Context>(

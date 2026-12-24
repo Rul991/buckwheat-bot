@@ -1,6 +1,6 @@
 import type { Conversation } from "@grammyjs/conversations"
 import type { Message } from "grammy/types"
-import { type Context } from "grammy"
+import { type Context, type Filter } from "grammy"
 import type { BotContext } from "../../types/bot"
 import type { ReplyInConversationOptions } from "../../types/options"
 import MessageUtils from "../bot/MessageUtils"
@@ -9,6 +9,7 @@ import MessageEntityUtils from "../bot/MessageEntityUtils"
 import LazyValue from "../cache/LazyValue"
 import StringUtils from "../string/StringUtils"
 import MathUtils from "../math/MathUtils"
+import { MAX_USER_TEXT_LENGTH } from "../../consts/lengths"
 
 type GetTextOptions = {
     conversation: Conversation<BotContext, Context>
@@ -83,7 +84,12 @@ export default class ConversationUtils {
         )
     }
 
-    static async getText({
+    static async getText(options: GetTextOptions) {
+        const message = await this.getMessage(options)
+        return message.text
+    }
+
+    static async getMessage({
         conversation,
         needId,
         vars,
@@ -108,72 +114,39 @@ export default class ConversationUtils {
         const text = ctx.msg.text
         const result = text.slice(0, max).trim()
 
-        return result
+        return {
+            ...ctx.msg,
+            text: result,
+        } as Filter<Context, 'msg:text'>['msg']
     }
 
-    static async getFormattedText({
-        conversation,
-        needId,
-        vars,
-        max,
-        key,
-        lazyKeys
-    }: GetTextOptions): Promise<string> {
-        await this.replyInConversation(
-            conversation,
-            key,
-            {
-                vars: {
-                    ...vars,
-                    max,
-                },
-                lazyKeys
-            }
-        )
-
-        const ctx = await conversation.waitFor('msg:text')
-            .andFrom(needId)
-        const message = ctx.msg
+    static async getFormattedText(options: GetTextOptions): Promise<string> {
+        const message = await this.getMessage(options)
         const result = MessageEntityUtils.messageToHtml(
-            {
-                ...message,
-                text: message.text.slice(0, max)
-            },
+            message,
             -1
         )
 
         return result
     }
 
-    static async getNumber({
-        conversation,
-        needId,
-        min,
-        max,
-        vars,
-        lazyKeys,
-        key
-    }: GetNumberOptions): Promise<number> {
-        await this.replyInConversation(
-            conversation,
-            key,
-            {
-                vars: {
-                    max,
-                    min,
-                    ...vars,
-                },
-                lazyKeys
-            }
-        )
+    static async getNumber(options: GetNumberOptions): Promise<number> {
+        const {
+            min,
+            max
+        } = options
 
-        const ctx = await conversation.waitFor('msg:text')
-            .andFrom(needId)
-        const text = ctx.msg.text
+        const message = await this.getMessage({
+            ...options,
+            max: MAX_USER_TEXT_LENGTH
+        })
+        const text = message.text
+
         const inputValue = StringUtils.getNumberFromString(
             text,
             min
         )
+
         const result = Math.floor(
             MathUtils.clamp(
                 inputValue,

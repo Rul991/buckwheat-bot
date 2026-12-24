@@ -28,16 +28,12 @@ class UserService extends BaseService<typeof User> {
     }
 
     async defaultCreate(chatId: number, id: number, from: GrammyUser): Promise<User> {
-        const name = from.first_name
-        const isBot = from.is_bot
         return this.create(
-            new User({
+            User.grammy(
                 chatId,
                 id,
-                name,
-                className: isBot ? 'bot' : 'unknown',
-                username: from.username ?? '',
-            })
+                from
+            )
         )
     }
 

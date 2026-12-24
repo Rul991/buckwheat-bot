@@ -1,6 +1,6 @@
 import type { GenMessage } from "@bufbuild/protobuf/codegenv2"
 import { InlineKeyboard } from "grammy"
-import { type NoteScrollerButtonData, NoteScrollerButtonDataSchema } from "../../../../protos/notes_pb"
+import { type NoteScrollerButtonData, NoteScrollerButtonDataSchema, NoteSortMode } from "../../../../protos/notes_pb"
 import type { CallbackQueryActionOptions } from "../../../../types/action-options"
 import type { ScrollerButtonEditMessageOptions } from "../../../../types/options"
 import type { ScrollerButtonEditMessageResult } from "../../../../types/results"
@@ -38,12 +38,14 @@ class NoteScrollerButton extends ScrollerButton<T, NoteScrollerButtonData> {
 
         const {
             folderId,
-            owner
+            owner,
+            sortMode,
         } = data
 
         return {
             folderId,
-            owner
+            owner,
+            sortMode,
         }
     }
 
@@ -54,20 +56,31 @@ class NoteScrollerButton extends ScrollerButton<T, NoteScrollerButtonData> {
 
         const {
             folderId,
+            sortMode
         } = data
 
-        return (await NoteService.getAllByFolder(folderId))
+        const result = (await NoteService.getAllByFolder(folderId))
             .map(v => {
                 return {
                     ...v,
                     text: StringUtils.stripTags(v.text)
                 }
             })
-            .sort((a, b) => {
-                const aText = a.text
-                const bText = b.text
-                return aText.localeCompare(bText)
-            })
+
+        if (sortMode == NoteSortMode.Name) {
+            return result
+                .sort((a, b) => {
+                    const aText = a.text
+                    const bText = b.text
+                    return aText.localeCompare(bText)
+                })
+        }
+        else {
+            return result
+                .sort((a, b) => {
+                    return +a.createdAt - +b.createdAt
+                })
+        }
     }
 
     protected override async _getKeyboard(options: ScrollerButtonEditMessageOptions<T, NoteScrollerButtonData>): Promise<InlineKeyboard> {
@@ -82,7 +95,8 @@ class NoteScrollerButton extends ScrollerButton<T, NoteScrollerButtonData> {
         const bigId = BigInt(id)
         const {
             owner,
-            folderId
+            folderId,
+            sortMode,
         } = data
         const isOwner = bigId == owner
 
@@ -90,27 +104,6 @@ class NoteScrollerButton extends ScrollerButton<T, NoteScrollerButtonData> {
             id,
             setting: noteEmojiesSetting
         })
-
-        let i = 0
-        for (const note of notes) {
-            keyboard
-                .add(
-                    NoteShowButton.button({
-                        ctx,
-                        data: {
-                            id: bigId,
-                            noteId: note.id,
-                            page
-                        },
-                        vars: {
-                            text: note.text,
-                            emojies,
-                            index: this._getStartIndex(page) + i++
-                        }
-                    })
-                )
-                .row()
-        }
 
         if (isOwner) {
             keyboard
@@ -132,6 +125,47 @@ class NoteScrollerButton extends ScrollerButton<T, NoteScrollerButtonData> {
                     },
                     style: 'danger'
                 }))
+                .add(this.button({
+                    ctx,
+                    data: {
+                        ...data,
+                        data: {
+                            ...data.data!,
+                            data: {
+                                case: 'update',
+                                value: false
+                            },
+                        },
+                        sortMode: sortMode == NoteSortMode.Date ? NoteSortMode.Name : NoteSortMode.Date
+                    },
+                    style: 'primary',
+                    key: 'notes/button/toggle-sort',
+                    vars: {
+                        sortMode,
+                    }
+                }))
+                .row()
+        }
+
+        let i = 0
+        for (const note of notes) {
+            keyboard
+                .add(
+                    NoteShowButton.button({
+                        ctx,
+                        data: {
+                            id: bigId,
+                            noteId: note.id,
+                            page,
+                            sortMode,
+                        },
+                        vars: {
+                            text: note.text,
+                            emojies,
+                            index: this._getStartIndex(page) + i++
+                        }
+                    })
+                )
                 .row()
         }
 

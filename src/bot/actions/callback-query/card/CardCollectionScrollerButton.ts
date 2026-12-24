@@ -14,6 +14,7 @@ import ExchangeCardButton from "./ExchangeCardButton"
 import { MIN_EXCHANGE_COUNT } from "../../../../consts/cards"
 import ShopCardScrollerButton from "./ShopCardScrollerButton"
 import ShopCardSellButton from "./ShopCardSellButton"
+import GiveCardButton from "./GiveCardButton"
 
 type T = UserCard
 
@@ -55,8 +56,19 @@ class CardCollectionScrollerButton extends ScrollerButton<T, CardCollectionScrol
                         }
                     })
                 )
-                .row()
         }
+
+        keyboard
+            .add(
+                GiveCardButton.button({
+                    ctx,
+                    data: {
+                        id: bigId,
+                        cardId: card.card
+                    }
+                })
+            )
+            .row()
 
         const cardId = card.card
         keyboard

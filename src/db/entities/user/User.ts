@@ -6,6 +6,7 @@ import RankUtils from "../../../utils/db/RankUtils"
 import AvaHistory from "./AvaHistory"
 import { MAX_DESCRIPTION_LENGTH, MAX_NAME_LENGTH, MIN_DESCRIPTION_LENGTH, MIN_NAME_LENGTH } from "../../../consts/lengths"
 import { UNKNOWN_NAME } from "../../../consts/texts"
+import { type User as GrammyUser } from "grammy/types"
 
 @index(
     {
@@ -22,6 +23,18 @@ export default class User extends ChatIdEntity {
             chatId: 0,
             id: id ?? 0,
             name: name ?? UNKNOWN_NAME
+        })
+    }
+
+    static grammy(chatId: number, id: number, from: GrammyUser): User {
+        const name = from.first_name
+        const isBot = from.is_bot
+        return new User({
+            chatId,
+            id,
+            name,
+            className: isBot ? 'bot' : 'unknown',
+            username: from.username,
         })
     }
 

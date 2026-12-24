@@ -24,7 +24,7 @@ export default class Character {
         this.skills = skills
         this._totalSkills = [
             this.skills.main,
-            ...this.skills.showable,
+            ...this.skills.showable.sort((a, b) => a.level - b.level),
         ]
     }
 

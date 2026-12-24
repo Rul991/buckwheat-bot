@@ -3,6 +3,7 @@ import type { BuckwheatCommandExecuteResult } from "../../../../../types/results
 import RankUtils from "../../../../../utils/db/RankUtils"
 import BuckwheatCommand from "../../../base/BuckwheatCommand"
 import MessageEntityUtils from "../../../../../utils/bot/MessageEntityUtils"
+import { DEV_ID } from "../../../../../consts/env"
 
 export default abstract class SetProfilePropertyCommand extends BuckwheatCommand {
     protected _isHtml = false
@@ -38,6 +39,7 @@ export default abstract class SetProfilePropertyCommand extends BuckwheatCommand
             replyFrom,
             commandStrings,
             replyOrUserFrom,
+            id
         } = options
 
         const replyOrUser = {
@@ -45,7 +47,7 @@ export default abstract class SetProfilePropertyCommand extends BuckwheatCommand
             name: replyOrUserFrom.first_name,
         }
 
-        if (!other || (replyFrom && !replyFrom?.is_bot)) {
+        if (DEV_ID != id && (!other || (replyFrom && !replyFrom?.is_bot))) {
             const property = await this._getProperty(options)
             return {
                 key: `profile/${this.filename}/property`,
@@ -62,7 +64,7 @@ export default abstract class SetProfilePropertyCommand extends BuckwheatCommand
         const user = await ctx.vars.user.get()
         const needRank = RankUtils.admin
 
-        if (replyFrom?.is_bot && !RankUtils.has(user?.rank ?? RankUtils.min, needRank)) {
+        if (DEV_ID != id && replyFrom?.is_bot && !RankUtils.has(user?.rank ?? RankUtils.min, needRank)) {
             return await this.sendLowRankMessage(ctx, commandStrings, needRank)
         }
 

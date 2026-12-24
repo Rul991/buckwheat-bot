@@ -107,7 +107,7 @@ class MessagesService extends BaseService<typeof Messages> {
             })
     }
 
-    async getTotalUnactiveUsers(chatId: number, meId: number): Promise<(User & { messages: number })[]> {
+    async getChatUnactiveUsers(chatId: number, meId: number): Promise<(User & { messages: number })[]> {
         const messages = await this._repo.find({
             type: 'total',
             count: {
@@ -136,6 +136,24 @@ class MessagesService extends BaseService<typeof Messages> {
                 }
             })
             .filter(v => v !== undefined)
+    }
+
+    async getTotalActiveUsersCount(type: MessagesType): Promise<number> {
+        const result: {count: number}[] = await this._repo.model.aggregate([
+            {
+                $match: { type }
+            },
+            {
+                $group: {
+                    _id: '$id'
+                }
+            },
+            {
+                $count: 'count'
+            }
+        ])
+
+        return result[0]?.count ?? 0
     }
 }
 

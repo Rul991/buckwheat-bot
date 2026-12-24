@@ -1,5 +1,6 @@
 import ShortCommandService from "../../../../db/services/short/ShortCommandService"
 import type { ConditionalCommandOptions } from "../../../../types/action-options"
+import MessageEntityUtils from "../../../../utils/bot/MessageEntityUtils"
 import CommandUtils from "../../../../utils/command/CommandUtils"
 import Logger from "../../../../utils/logs/Logger"
 import ConditionalCommand from "../../base/ConditionalCommand"
@@ -30,8 +31,18 @@ export default class ShortCommandConditionalCommand extends ConditionalCommand {
             commandStrings: [botName, _, other]
         } = options
 
+        const offset = botName.length + 1
+        const newEntities = [
+            ...(ctx.msg.entities ?? []),
+            ...MessageEntityUtils.addOffset(
+                ctx.vars.shortCommand?.entities ?? [],
+                offset
+            )
+        ]
         const text = ctx.vars.shortCommand!.text
+
         ctx.msg.text = `${botName} ${text} ${other ?? ''}`
+        ctx.msg.entities = newEntities
         ctx.vars.commandStrings = CommandUtils.getCommandStrings(ctx.msg.text)
 
         Logger.debug(

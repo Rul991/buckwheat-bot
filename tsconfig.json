@@ -27,8 +27,14 @@
     "noUnusedParameters": true,
     "noPropertyAccessFromIndexSignature": false,
 
-    // Decorators
+    // Experimetnal decorators
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
-  }
+  },
+  
+  "include": ["src/**/*.ts"],
+  "exclude": [
+    "node_modules/**/*",
+    ".vscode/**/*"
+  ]
 }

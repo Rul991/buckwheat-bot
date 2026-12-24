@@ -29,6 +29,11 @@ message ExchangeCardButtonData {
     uint32 cardId = 2; // card's id
 }
 
+message GiveCardButtonData {
+    uint64 id = 1; // user's id
+    uint32 cardId = 2; // card's id
+}
+
 message ShopCardScrollerButtonData {
     ScrollerData data = 1;
     uint32 cardId = 2; // card's id

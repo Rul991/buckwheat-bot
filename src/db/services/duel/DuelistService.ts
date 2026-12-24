@@ -1,16 +1,13 @@
-import { DEAD_HEALTH, MIN_SHIELD } from "../../../consts/number"
+import { DEAD_HEALTH } from "../../../consts/number"
 import { characters } from "../../../resources/duels/characters/characters"
-import type { BotContext } from "../../../types/bot"
 import type { ClassTypes } from "../../../types/class"
 import type { CanSaveDuelistResult } from "../../../types/duels"
 import ClassUtils from "../../../utils/db/ClassUtils"
 import DuelistUtils from "../../../utils/duel/duelist/DuelistUtils"
 import type Item from "../../../utils/items/Item"
 import Logger from "../../../utils/logs/Logger"
-import RandomUtils from "../../../utils/math/RandomUtils"
 import Duelist from "../../entities/duel/Duelist"
 import BaseService from "../base/BaseService"
-import InventoryItemService from "../items/InventoryItemService"
 import LevelService from "../level/LevelService"
 import UserService from "../user/UserService"
 
@@ -33,26 +30,6 @@ type AddByItemOptions =
     & {
         item: Item
         count?: number
-    }
-
-type GunOptions =
-    & Omit<AddByItemOptions, 'count' | 'id'>
-    & {
-        owner: number
-        target: number
-        ctx: BotContext
-    }
-
-type GunResult =
-    | {
-        ok: true
-        damage: number
-        shieldDestroyed: boolean
-        isDead: boolean
-    }
-    | {
-        ok: false
-        reason: string
     }
 
 class DuelistService extends BaseService<typeof Duelist> {
@@ -198,67 +175,6 @@ class DuelistService extends BaseService<typeof Duelist> {
     async isDead(chatId: number, id: number) {
         const duelist = await this.get(chatId, id)
         return duelist.hp <= DEAD_HEALTH
-    }
-
-    async gun({
-        chatId,
-        owner,
-        target,
-        item,
-        ctx
-    }: GunOptions): Promise<GunResult> {
-        if (!item.gun) {
-            return {
-                ok: false,
-                reason: 'not-gun'
-            }
-        }
-
-        const itemUseResult = await InventoryItemService.use({
-            chatId,
-            id: owner,
-            item: item.gun.ammo,
-            ctx,
-            isUseCallback: false
-        })
-
-        if (!itemUseResult.ok) {
-            return {
-                ok: false,
-                reason: 'no-ammo'
-            }
-        }
-
-        const [min, max] = item.gun.damage
-        const damage = RandomUtils.range(min, max)
-
-        const duelist = await this.get(
-            chatId,
-            target
-        )
-
-        const newRawShield = duelist.shield - damage
-        const newShield = Math.max(MIN_SHIELD, newRawShield)
-        const shieldDestroyed = newRawShield < MIN_SHIELD
-        const newHp = duelist.hp + Math.min(MIN_SHIELD, newRawShield)
-
-        await this._repo.updateOne(
-            {
-                chatId,
-                id: target,
-            },
-            {
-                hp: newHp,
-                shield: newShield
-            }
-        )
-
-        return {
-            ok: true,
-            damage,
-            shieldDestroyed,
-            isDead: shieldDestroyed && ctx.me.id != target && newHp <= DEAD_HEALTH
-        }
     }
 
     async wipeShields(chatId: number) {
